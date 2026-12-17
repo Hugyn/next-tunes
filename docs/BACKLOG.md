@@ -33,6 +33,8 @@ Work the milestones in order; each one ends in a state you could submit.
 - **Should**: what a senior candidate is expected to show. Do these before any Could.
 - **Could**: polish and extras. Only once every Must and Should is done.
 
+M2 to M7 were trimmed to what is needed, so every task there counts as a Must.
+
 **Definition of done for every task**
 
 - Code is on `main` through a pull request with green CI (lint, typecheck, tests, build).
@@ -91,98 +93,64 @@ Acceptance: a PR with a deliberate failing test shows a red check and cannot mer
 
 ### M2. Express server and iTunes proxy
 
-Goal: one Node process serves the built app and proxies search calls, so the browser never calls iTunes directly.
+- [x] Check how the iTunes API behaves and decide on paging: no `offset`, one call per type, show 10 at a time in the browser
+- [x] Express serves the built client
+- [x] `GET /api/search?term=` calls iTunes and returns JSON, with clear errors (400 for no term, 502 if iTunes fails)
+- [x] Tests for the route, with iTunes mocked
+- [x] Mix the results, so the first 10 are not all artists
+- [x] Vite sends `/api` to Express in dev
+- [ ] Write the paging decision in the README
 
-- [ ] **Must** · Spike (timebox 1 hour): call the iTunes Search API by hand and confirm how to get artists, albums and songs (`media=music` with `entity=musicArtist,album,song` or separate calls), and whether `offset` works for paging or the app should fetch up to `limit=200` once and reveal 10 at a time. Record the decision for the README.
-- [ ] **Must** · Create the Express app in TypeScript (`server/`), with the app built separately from `listen()` so it can be tested.
-- [ ] **Must** · Serve the client workspace's built `dist/` folder with `express.static`, plus a fallback that returns `index.html` for unknown non-API routes.
-- [ ] **Must** · Add `GET /api/search?term=&offset=&limit=` that validates input, calls `https://itunes.apple.com/search`, and returns JSON.
-- [ ] **Must** · Return a clear 400 for a missing or empty `term`, and a 502 with a short message when iTunes fails or times out.
-- [ ] **Must** · Unit test the route with Supertest, mocking the outbound fetch (success, empty results, bad input, upstream failure).
-- [ ] **Should** · Add a timeout on the outbound call (for example 8 seconds) and cap `limit`.
-- [ ] **Should** · In development, set Vite's `server.proxy` so `/api` goes to the Express server.
-- [ ] **Could** · Add `helmet`, `compression` and a short in-memory cache for repeated queries.
+Done when: searching `/api/search?term=adele` works in `npm run dev` and `npm start`.
 
-Acceptance: `npm run build && npm start` serves the app on one port, and `/api/search?term=adele` returns results with no CORS errors in the browser.
+### M3. Redux
 
-### M3. Data layer: types, API client and Redux
+- [ ] Turn the three iTunes shapes into one `SearchResult` (id, type, title, artist, artwork, link)
+- [ ] `searchMusic` thunk calls `/api/search`
+- [ ] Search slice holds the term, results, status, error and how many results are visible
+- [ ] `showMore` reveals 10 more; a new search goes back to 10
+- [ ] Ignore a slow reply to an older search
+- [ ] Unit tests for the slice and the thunk
 
-Goal: all search state lives in one Redux slice driven by thunks, and is fully unit tested without the UI.
-
-- [ ] **Must** · Define TypeScript types (in the shared workspace, so client and server agree) for the raw iTunes result and a normalised `SearchResult` (id, kind: artist, album or song, title, artist name, artwork URL, link).
-- [ ] **Must** · Write a pure `normaliseResult` function with unit tests for each kind and for missing fields.
-- [ ] **Must** · Write `searchApi` (fetch wrapper for `/api/search`) with tests for success and error responses.
-- [ ] **Must** · Configure the store with Redux Toolkit; add typed `useAppDispatch` and `useAppSelector` hooks.
-- [ ] **Must** · Create a `search` slice with state: `term`, `items`, `status` (idle, loading, succeeded, failed), `error`, `hasMore`, `offset`.
-- [ ] **Must** · Add `searchMusic` thunk (new search, resets items) and `loadMore` thunk (appends the next 10).
-- [ ] **Must** · Unit test reducers and thunks: pending, fulfilled, rejected, reset on new term, append on load more, `hasMore` false at the end.
-- [ ] **Must** · Guard against races: a slow response for an old term must not overwrite results for a newer one (check the request id or term in the fulfilled handler) and tests prove it.
-- [ ] **Should** · Prevent duplicate `loadMore` calls while one is in flight (thunk `condition`).
-- [ ] **Should** · Add memoised selectors (for example `selectVisibleResults`, `selectIsEmpty`) with tests.
-- [ ] **Could** · De-duplicate results by id when pages overlap.
-
-Acceptance: the slice and thunks are covered by unit tests with the API mocked; no component reads iTunes data except through selectors.
+Done when: the whole search works in tests, without any UI.
 
 ### M4. Search form
 
-Goal: a semantic, accessible search form that starts a search.
+- [ ] `<form role="search">` with a visible label, a search input and a submit button
+- [ ] Submitting starts a search; a blank term does nothing
+- [ ] Tests: search with Enter, search with the button, blank term
 
-- [ ] **Must** · Build `SearchForm` as a real `<form role="search">` with a visible `<label>`, an `<input type="search">` and a submit `<button>`.
-- [ ] **Must** · Submitting dispatches `searchMusic`; empty or whitespace-only input does not search.
-- [ ] **Must** · RTL tests: typing and pressing Enter or clicking the button dispatches once with the trimmed term; empty input does nothing.
-- [ ] **Should** · Disable or mark the button busy while a new search is loading.
-- [ ] **Could** · Search as you type with a debounce (300 ms), keeping submit for keyboard users.
-- [ ] **Could** · Keep the term in the URL (`?q=`) so a search can be shared and survives a refresh.
-
-Acceptance: the brief's "Given I am using the search form, when I conduct a search" works by keyboard and mouse.
+Done when: you can search by keyboard and by mouse.
 
 ### M5. Results list and infinite scroll
 
-Goal: results show 10 at a time, with 10 more revealed as the user scrolls.
+- [ ] `<ul>` of results: artwork, title, artist and type, linking to Apple Music; a placeholder for artists, who have no artwork
+- [ ] Show 10 results, then 10 more on scroll (`IntersectionObserver`)
+- [ ] "Show more" button that does the same for keyboard and screen reader users
+- [ ] "End of results" line
+- [ ] Tests: 10 results after a search, 20 after scrolling
 
-- [ ] **Must** · Build `ResultsList` as a `<ul>` of `ResultItem` `<li>` elements; each shows artwork (with `alt` text), title, artist and a type label (Artist, Album or Song).
-- [ ] **Must** · Show the first 10 results after a search.
-- [ ] **Must** · Write a `useInfiniteScroll` hook with `IntersectionObserver` on a sentinel element after the list; when it becomes visible and `hasMore` is true, dispatch `loadMore`.
-- [ ] **Must** · Stop loading when there are no more results and show a short "End of results" line.
-- [ ] **Must** · Unit test the hook with a mocked `IntersectionObserver` (fires load once, not while loading, not when `hasMore` is false, disconnects on unmount).
-- [ ] **Must** · RTL test: after a search the list has 10 items; after the sentinel intersects it has 20.
-- [ ] **Should** · Add a visible "Load more" button as a fallback for keyboard and screen reader users, and for browsers without `IntersectionObserver`.
-- [ ] **Should** · Group or filter results by type (Artists, Albums, Songs) with headings, if the spike shows mixed results read better grouped.
-- [ ] **Could** · Skeleton placeholders while the next page loads.
-- [ ] **Could** · Lazy-load artwork (`loading="lazy"`) and fixed image sizes to avoid layout shift.
-
-Acceptance: the brief's "it should limit to 10 items at a time, and when I scroll down another 10 items should be revealed" is demonstrated by tests and by hand.
+Done when: the brief's "10 at a time, 10 more on scroll" works in tests and by hand.
 
 ### M6. Empty, loading and error states
 
-Goal: the user always knows what is happening.
+- [ ] "No results for …" message
+- [ ] Loading message
+- [ ] Error message with a "Try again" button
+- [ ] Short prompt before the first search
+- [ ] Tests for each state
 
-- [ ] **Must** · Show "No results for "term"" when a search returns nothing (the brief's second scenario).
-- [ ] **Must** · Show a loading indicator for a new search and a smaller one for the next page.
-- [ ] **Must** · Show a friendly error message with a "Try again" button when the request fails.
-- [ ] **Must** · RTL tests for each state: no results, loading, error, retry dispatches again.
-- [ ] **Should** · Show a short prompt before the first search ("Search for an artist, album or song").
-- [ ] **Should** · Wrap the app in an error boundary with a fallback message.
+Done when: `qwxzjvkqpzzx` shows the no-results message, and stopping the server shows the error.
 
-Acceptance: searching for nonsense text such as `zzqqxxyy` shows the no-results message, and stopping the server shows the error state.
+### M7. Accessibility and README
 
-### M7. Accessibility, structure and README
+- [ ] Page structure: `<header>` with `<h1>`, `<main>`, and a results `<section>` with a heading
+- [ ] Screen readers hear result counts and "no results" (`aria-live`)
+- [ ] Visible focus, readable contrast, and a layout that works from 320 px wide
+- [ ] README: how to run it, the choices and why, how it is tested, known limits, what I would add in production, a screenshot
+- [ ] Final check from a fresh clone: `npm install`, `npm start`
 
-Goal: clean markup the graders can read, and a README that explains every choice.
-
-- [ ] **Must** · Page landmarks: `<header>` with an `<h1>`, `<main>`, the search form, and a results `<section>` with a heading.
-- [ ] **Must** · Announce result counts and state changes in an `aria-live="polite"` region ("20 results loaded", "No results").
-- [ ] **Must** · Full keyboard path with visible focus styles; colour contrast meets WCAG 2.2 AA.
-- [ ] **Should** · Add `vitest-axe` checks on the main states.
-- [ ] **Should** · Responsive layout from 320 px wide to desktop.
-- [ ] **Must** · README: what the app does, how to install, run in dev, build, start, test and lint, and the Node version.
-- [ ] **Must** · README: stack choices and why (Vite over Next.js, RTK `createAsyncThunk` as Redux Thunk, the Express proxy for CORS, Tailwind, Vitest, the paging approach from the M2 spike).
-- [ ] **Must** · README: testing approach (what is unit tested, how, and the coverage figure) and the CI pipeline.
-- [ ] **Should** · README: what I would add in production (RTK Query caching, end-to-end tests with Playwright, rate limiting and caching on the proxy, monitoring and error reporting, virtualised lists for long results, i18n).
-- [ ] **Should** · README: trade-offs and known limitations, and a screenshot or short GIF.
-- [ ] **Must** · Final check from a fresh clone: the reviewer flow (clone, `npm install`, `npm start`) works with nothing else, and `npm ci`, `npm test`, `npm run build`, `npm start` all work with only the README to go on.
-
-Acceptance: someone who never saw this project can run it and understand every decision from the README alone.
+Done when: someone new can run the project and understand it from the README alone.
 
 ### M8. Optional extras (only after M7)
 
@@ -199,24 +167,24 @@ Goal: extra credit, never at the cost of the core.
 
 Tick the last column before submitting.
 
-| Brief requirement                                        | Where            | Proof                                                                  | Done |
-| -------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------- | ---- |
-| Search for an artist, album or song                      | M2 spike, M3, M4 | Search form tests; manual check with an artist, an album and a song    | [ ]  |
-| Results show matching artists, albums and/or songs       | M3, M5           | `normaliseResult` tests; type label on each item                       | [ ]  |
-| Limit to 10 items at a time                              | M3, M5           | List test shows 10 items after a search                                | [ ]  |
-| Scroll down reveals 10 more                              | M5               | `useInfiniteScroll` tests; list test shows 20 after the sentinel fires | [ ]  |
-| Notify when there are no results                         | M6               | No-results RTL test                                                    | [ ]  |
-| Proxy calls through Node/Express to avoid CORS           | M2               | Supertest route tests; no CORS errors in the browser                   | [ ]  |
-| Markup structure                                         | M4, M5, M7       | Landmarks, `<form role="search">`, `<ul>`/`<li>`, axe checks           | [ ]  |
-| Unit testing, at least                                   | M0 to M7         | CI test step and coverage report                                       | [ ]  |
-| React, TypeScript, Redux, Redux Thunk                    | M0, M3           | `strict` TypeScript; RTK `createAsyncThunk`                            | [ ]  |
-| Node + Express static serving                            | M2               | `npm start` serves `dist/`                                             | [ ]  |
-| Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5       | Function components only; Vitest + RTL; Tailwind                       | [ ]  |
+| Brief requirement                                        | Where            | Proof                                                               | Done |
+| -------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- | ---- |
+| Search for an artist, album or song                      | M2 spike, M3, M4 | Search form tests; manual check with an artist, an album and a song | [ ]  |
+| Results show matching artists, albums and/or songs       | M3, M5           | `SearchResult` tests; type label on each item                       | [ ]  |
+| Limit to 10 items at a time                              | M3, M5           | List test shows 10 items after a search                             | [ ]  |
+| Scroll down reveals 10 more                              | M5               | List test shows 20 items after scrolling                            | [ ]  |
+| Notify when there are no results                         | M6               | No-results RTL test                                                 | [ ]  |
+| Proxy calls through Node/Express to avoid CORS           | M2               | Supertest route tests; no CORS errors in the browser                | [ ]  |
+| Markup structure                                         | M4, M5, M7       | Landmarks, `<form role="search">`, `<ul>`/`<li>`                    | [ ]  |
+| Unit testing, at least                                   | M0 to M7         | CI test step and coverage report                                    | [ ]  |
+| React, TypeScript, Redux, Redux Thunk                    | M0, M3           | `strict` TypeScript; RTK `createAsyncThunk`                         | [ ]  |
+| Node + Express static serving                            | M2               | `npm start` serves `dist/`                                          | [ ]  |
+| Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5       | Function components only; Vitest + RTL; Tailwind                    | [ ]  |
 
 ## Risks and fallbacks
 
-- **iTunes paging is unreliable.** `offset` is not in Apple's documentation. Fallback: fetch up to 200 results in one call and reveal 10 at a time from the store, and explain it in the README.
-- **iTunes rate limits** (roughly 20 calls a minute). Fallback: debounce input, cache repeated queries in the proxy, and mock the API in every test so CI never calls iTunes.
+- **iTunes paging.** `offset` does not work. Each search fetches up to 50 of each type once, and the browser shows 10 at a time.
+- **iTunes rate limit** (about 20 calls a minute, and each search makes 3). Search on submit, not on every keystroke, and mock the API in every test.
 - **`IntersectionObserver` in jsdom.** It does not exist there. Fallback: a small reusable mock in the test setup file.
 - **Scope creep.** No M8 work until every Must and Should in M0 to M7 is ticked.
 - **Fresh-clone failures.** Fallback: pinned Node version, `npm ci` in CI, and the final fresh-clone check in M7.

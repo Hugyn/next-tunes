@@ -69,7 +69,7 @@ Goal: an empty but fully wired project that anyone can clone, install and run.
 - [x] **Must** · Add the test runner (Vitest + jsdom for the client, Vitest for the server) with React Testing Library, `@testing-library/user-event` and `jest-dom`; one smoke test per workspace.
 - [x] **Must** · Root scripts that drive every workspace: `dev` (client and server together, for example with `concurrently`), `test`, `build`, `start`, plus `lint` and `typecheck`. Each runs with `--workspaces` or `-w <name>`.
 - [x] **Must** · Make `npm start` build when needed (a `prestart` that runs `build`) and then start Express serving the client, so the reviewer flow is just clone, `npm install`, `npm start`.
-- [ ] **Should** · Set up Tailwind CSS v4 in the client and record the reason for the README.
+- [x] **Should** · Set up Tailwind CSS v4 in the client and record the reason for the README.
 - [ ] **Should** · Protect `main`: require a PR and passing CI before merge.
 - [ ] **Could** · Add Husky + lint-staged to lint and format on commit.
 

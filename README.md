@@ -24,25 +24,27 @@ npm install
 npm start          # builds the client and server, then serves the app on one port
 ```
 
-| Script | What it does |
-|---|---|
-| `npm run dev` | Vite dev server and Express API together, with hot reload |
-| `npm test` | Unit tests in every workspace |
-| `npm run lint` | ESLint and Prettier checks |
-| `npm run typecheck` | TypeScript in strict mode, every workspace |
-| `npm run build` | Production build of client and server |
-| `npm start` | Builds, then starts Express serving the built client |
+| Script              | What it does                                              |
+| ------------------- | --------------------------------------------------------- |
+| `npm run dev`       | Vite dev server and Express API together, with hot reload |
+| `npm test`          | Unit tests in every workspace                             |
+| `npm run lint`      | Biome lint and format check                               |
+| `npm run lint:fix`  | Applies Biome's safe fixes and formatting                 |
+| `npm run typecheck` | TypeScript in strict mode, every workspace                |
+| `npm run build`     | Production build of client and server                     |
+| `npm start`         | Builds, then starts Express serving the built client      |
 
 ## Stack and why
 
-| Area | Choice | Why |
-|---|---|---|
-| Build | Vite + React + TypeScript | React and TypeScript are required; Vite gives a fast dev server and a plain static build that Express can serve |
-| State | Redux Toolkit with `createAsyncThunk` | Redux Toolkit includes Redux Thunk by default, so `createAsyncThunk` meets the Redux + Redux Thunk requirement with less boilerplate |
-| Server | Node + Express | Serves the built client as static files (required) and proxies `/api/search` to iTunes, because the iTunes API does not allow cross-origin calls from the browser |
-| Styling | Tailwind CSS v4 | The brief encourages a CSS framework. Tailwind's classes sit directly on semantic elements (`<form>`, `<ul>`, `<li>`), so the markup stays easy to read. MUI would wrap it in layout components, and Styled Components is in maintenance mode |
-| Tests | Vitest + React Testing Library | Vitest shares Vite's config and keeps Jest's API (`describe`, `it`, `expect`), so the tests read like Jest tests with less setup |
-| CI | GitHub Actions | Lint, typecheck, test and build on every push and pull request |
+| Area            | Choice                                | Why                                                                                                                                                                                                                                                                                                             |
+| --------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build           | Vite + React + TypeScript             | React and TypeScript are required; Vite gives a fast dev server and a plain static build that Express can serve                                                                                                                                                                                                 |
+| State           | Redux Toolkit with `createAsyncThunk` | Redux Toolkit includes Redux Thunk by default, so `createAsyncThunk` meets the Redux + Redux Thunk requirement with less boilerplate                                                                                                                                                                            |
+| Server          | Node + Express                        | Serves the built client as static files (required) and proxies `/api/search` to iTunes, because the iTunes API does not allow cross-origin calls from the browser                                                                                                                                               |
+| Styling         | Tailwind CSS v4                       | The brief encourages a CSS framework. Tailwind's classes sit directly on semantic elements (`<form>`, `<ul>`, `<li>`), so the markup stays easy to read. MUI would wrap it in layout components, and Styled Components is in maintenance mode                                                                   |
+| Tests           | Vitest + React Testing Library        | Vitest shares Vite's config and keeps Jest's API (`describe`, `it`, `expect`), so the tests read like Jest tests with less setup                                                                                                                                                                                |
+| Lint and format | Biome                                 | One fast tool and one config file for linting and formatting, including accessibility and React hooks rules. ESLint + Prettier would need six packages, and typescript-eslint does not support TypeScript 7 yet. Trade-off: Biome has fewer type-aware rules, which strict TypeScript and the tests make up for |
+| CI              | GitHub Actions                        | Lint, typecheck, test and build on every push and pull request                                                                                                                                                                                                                                                  |
 
 **Not used:** Next.js and TanStack Start bring their own server, which clashes with the required Express static serving. TanStack Query and RTK Query would replace the Redux thunks the brief asks for.
 

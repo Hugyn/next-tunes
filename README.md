@@ -1,5 +1,7 @@
 # next-tunes
 
+[![CI](https://github.com/Hugyn/next-tunes/actions/workflows/ci.yml/badge.svg)](https://github.com/Hugyn/next-tunes/actions/workflows/ci.yml)
+
 Search the iTunes catalogue for artists, albums and songs. Results arrive 10 at a time, and scrolling down reveals 10 more.
 
 Built as a front-end technical test for Next.

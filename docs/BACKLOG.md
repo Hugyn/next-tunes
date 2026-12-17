@@ -79,11 +79,11 @@ Acceptance: from a fresh clone, `npm install` then `npm start` serves the app on
 
 Goal: every PR and push to `main` is checked automatically from day one.
 
-- [ ] **Must** · Add one workflow, `.github/workflows/ci.yml`, triggered on `pull_request` and `push` to `main`.
-- [ ] **Must** · One job that runs the root scripts, so CI checks exactly what a reviewer runs: checkout, `setup-node` with npm cache and the pinned version, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (with coverage), `npm run build`.
-- [ ] **Must** · Make the workflow fail on any lint error, type error, failing test or failed build in any workspace.
+- [x] **Must** · Add one workflow, `.github/workflows/ci.yml`, triggered on `pull_request` and `push` to `main`.
+- [x] **Must** · One job that runs the root scripts, so CI checks exactly what a reviewer runs: checkout, `setup-node` with npm cache and the pinned version, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test` (with coverage), `npm run build`.
+- [x] **Must** · Make the workflow fail on any lint error, type error, failing test or failed build in any workspace.
 - [ ] **Should** · Upload the coverage reports as a workflow artifact and set a coverage floor (for example 80% lines) once the core code exists.
-- [ ] **Should** · Add a CI status badge to the README.
+- [x] **Should** · Add a CI status badge to the README.
 - [ ] **Could** · Add Dependabot for npm and GitHub Actions updates.
 - [ ] **Could** · Add a smoke step that runs `npm start` and checks that `/` and `/api/search?term=test` respond (with the iTunes call mocked or allowed to fail gracefully).
 

@@ -36,6 +36,7 @@ Reviewer flow must stay: clone, npm install, npm start.
 - One small branch and PR per task or pair of tasks; nothing reaches main without green CI
 - Conventional commits (feat:, fix:, test:, chore:, docs:, ci:); a readable history is graded
 - Commit and push on feature branches is fine; open PRs, but Hugo merges
+- No Claude attribution anywhere: no `Co-Authored-By: Claude` trailers in commits, no "Generated with Claude Code" in PRs
 - Tick the task in docs/BACKLOG.md in the same PR that completes it
 
 ## Conventions

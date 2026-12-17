@@ -1,0 +1,16 @@
+{
+  "name": "@next-tunes/shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "TypeScript types shared by client and server. Types only: import with `import type`, so nothing from here exists at runtime.",
+  "type": "module",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

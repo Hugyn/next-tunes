@@ -23,8 +23,23 @@ async function fetchEntity(term: string, entity: string): Promise<ItunesResult[]
   return body.results;
 }
 
+/** Takes one from each list in turn, so the first results show every type. */
+function mix(lists: ItunesResult[][]): ItunesResult[] {
+  const longest = Math.max(...lists.map((list) => list.length));
+  const mixed: ItunesResult[] = [];
+  for (let i = 0; i < longest; i++) {
+    for (const list of lists) {
+      const result = list[i];
+      if (result) {
+        mixed.push(result);
+      }
+    }
+  }
+  return mixed;
+}
+
 /** One call per type, because a single combined call leaves out most albums. */
 export async function searchItunes(term: string): Promise<ItunesResult[]> {
   const lists = await Promise.all(ENTITIES.map((entity) => fetchEntity(term, entity)));
-  return lists.flat();
+  return mix(lists);
 }

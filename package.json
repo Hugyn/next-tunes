@@ -1,0 +1,26 @@
+{
+  "name": "next-tunes",
+  "private": true,
+  "description": "Search the iTunes catalogue for artists, albums and songs. Next front-end technical test.",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "concurrently --names server,client --prefix-colors blue,magenta \"npm run dev -w @next-tunes/server\" \"npm run dev -w @next-tunes/client\"",
+    "build": "npm run build -w @next-tunes/client && npm run build -w @next-tunes/server",
+    "prestart": "npm run build",
+    "start": "npm run start -w @next-tunes/server",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "concurrently": "^10.1.0",
+    "typescript": "~7.0.2"
+  }
+}

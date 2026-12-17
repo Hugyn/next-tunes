@@ -54,4 +54,5 @@ Reviewer flow must stay: clone, npm install, npm start.
 ## Decisions log (record here as they are made)
 
 - Lint and format: Biome (one tool, one biome.json at the root) instead of ESLint + Prettier. ESLint needed TypeScript 6 (typescript-eslint stops at 6.0) and an npm override for jsx-a11y on ESLint 10; Biome needs neither. Trade-off: fewer type-aware lint rules than typescript-eslint.
-- Paging: pending the M2 spike (offset paging vs fetch up to 200 once and reveal 10 at a time)
+- Paging: iTunes `offset` returns overlapping pages, and a combined `entity=musicArtist,album,song` call leaves out most albums. So the server makes one call per entity (50 each, country GB), interleaves them, caches the list per term for 5 minutes, and pages it: `/api/search?term=&offset=&limit=` returns `{ results, total }`. The client calls it with offset for each next 10.
+- "No results" manual check: use `qwxzjvkqpzzx`. iTunes matches loosely and `zzqqxxyy` returns results.

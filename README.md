@@ -15,7 +15,7 @@ Built as a front-end technical test for Next.
 - 10 more results when you scroll to the bottom, with a "Load more" button for keyboard and screen reader users.
 - A clear message when a search has no results, plus loading and error states with a retry.
 
-## Getting started _(coming in M0)_
+## Getting started
 
 Requires Node 26 (see `.nvmrc`).
 
@@ -62,9 +62,16 @@ shared/   TypeScript types shared by client and server
 docs/     Backlog
 ```
 
-## Paging approach _(coming in M2)_
+## Paging approach
 
-Apple does not document the iTunes `offset` parameter. A short spike will decide between paging with `offset` and fetching up to 200 results once and revealing 10 at a time. The decision and the reasons will be recorded here.
+I tried the real iTunes API before choosing how to page. Two things ruled out the obvious approach:
+
+- **`offset` does not work.** Apple does not document it, and asking for results 11 to 20 returned mostly the first 10 again.
+- **One call for all three types leaves out albums.** A combined search for "adele" returned 210 results and not one album.
+
+So the Express server makes one call per type (artists, albums, songs), up to 50 results each, and mixes them so each page shows all three. It keeps that list in memory for 5 minutes and hands it out 10 at a time through `GET /api/search?term=&offset=&limit=`. Scrolling is fast and does not call iTunes again.
+
+The cost is three iTunes calls per new search, against a limit Apple puts at about 20 calls a minute, and at most 150 results per search.
 
 ## Testing _(more coming in M2 to M6)_
 

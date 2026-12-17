@@ -93,14 +93,14 @@ Acceptance: a PR with a deliberate failing test shows a red check and cannot mer
 
 Goal: one Node process serves the built app and proxies search calls, so the browser never calls iTunes directly.
 
-- [ ] **Must** · Spike (timebox 1 hour): call the iTunes Search API by hand and confirm how to get artists, albums and songs (`media=music` with `entity=musicArtist,album,song` or separate calls), and whether `offset` works for paging or the app should fetch up to `limit=200` once and reveal 10 at a time. Record the decision for the README.
-- [ ] **Must** · Create the Express app in TypeScript (`server/`), with the app built separately from `listen()` so it can be tested.
-- [ ] **Must** · Serve the client workspace's built `dist/` folder with `express.static`, plus a fallback that returns `index.html` for unknown non-API routes.
-- [ ] **Must** · Add `GET /api/search?term=&offset=&limit=` that validates input, calls `https://itunes.apple.com/search`, and returns JSON.
-- [ ] **Must** · Return a clear 400 for a missing or empty `term`, and a 502 with a short message when iTunes fails or times out.
-- [ ] **Must** · Unit test the route with Supertest, mocking the outbound fetch (success, empty results, bad input, upstream failure).
-- [ ] **Should** · Add a timeout on the outbound call (for example 8 seconds) and cap `limit`.
-- [ ] **Should** · In development, set Vite's `server.proxy` so `/api` goes to the Express server.
+- [x] **Must** · Spike (timebox 1 hour): call the iTunes Search API by hand and confirm how to get artists, albums and songs (`media=music` with `entity=musicArtist,album,song` or separate calls), and whether `offset` works for paging or the app should fetch up to `limit=200` once and reveal 10 at a time. Record the decision for the README.
+- [x] **Must** · Create the Express app in TypeScript (`server/`), with the app built separately from `listen()` so it can be tested.
+- [x] **Must** · Serve the client workspace's built `dist/` folder with `express.static`, plus a fallback that returns `index.html` for unknown non-API routes.
+- [x] **Must** · Add `GET /api/search?term=&offset=&limit=` that validates input, calls `https://itunes.apple.com/search`, and returns JSON.
+- [x] **Must** · Return a clear 400 for a missing or empty `term`, and a 502 with a short message when iTunes fails or times out.
+- [x] **Must** · Unit test the route with Supertest, mocking the outbound fetch (success, empty results, bad input, upstream failure).
+- [x] **Should** · Add a timeout on the outbound call (for example 8 seconds) and cap `limit`.
+- [x] **Should** · In development, set Vite's `server.proxy` so `/api` goes to the Express server.
 - [ ] **Could** · Add `helmet`, `compression` and a short in-memory cache for repeated queries.
 
 Acceptance: `npm run build && npm start` serves the app on one port, and `/api/search?term=adele` returns results with no CORS errors in the browser.
@@ -164,7 +164,7 @@ Goal: the user always knows what is happening.
 - [ ] **Should** · Show a short prompt before the first search ("Search for an artist, album or song").
 - [ ] **Should** · Wrap the app in an error boundary with a fallback message.
 
-Acceptance: searching for nonsense text such as `zzqqxxyy` shows the no-results message, and stopping the server shows the error state.
+Acceptance: searching for nonsense text such as `qwxzjvkqpzzx` (iTunes matches loosely, and `zzqqxxyy` does return results) shows the no-results message, and stopping the server shows the error state.
 
 ### M7. Accessibility, structure and README
 

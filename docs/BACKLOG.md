@@ -8,30 +8,33 @@ A small, well-tested React + TypeScript app that searches the iTunes Search API,
 
 ## Agreed stack and decisions
 
-| Area | Choice | Why |
-|---|---|---|
-| Build tool | Vite + React + TypeScript | Fast dev server and build; React and TypeScript are required |
-| State | Redux Toolkit with `createAsyncThunk` | RTK ships Redux Thunk by default, so this meets the Redux + Redux Thunk requirement; say so in the README |
-| Server | Node + Express | Serves the built static files (required) and proxies `/api/search` to iTunes to avoid CORS |
-| Not used | Next.js, TanStack Start, TanStack Query | They bring their own server or replace the Redux thunks the brief asks for |
-| Components | Function components and hooks only | The brief prefers hooks over classes |
-| UI | Tailwind CSS v4 (`@tailwindcss/vite`) | Utility classes sit on real semantic elements, so markup stays visible; Styled Components is in maintenance mode, MUI hides markup behind `Box`/`Stack` |
-| Tests | Vitest + React Testing Library | Same API as Jest with almost no config under Vite; README says why |
-| CI | GitHub Actions: lint, typecheck, test, build | Shows a production-grade workflow |
-| Node | 26 (current LTS), pinned in `.nvmrc` and `engines` | Reproducible installs |
-| Hosting (optional) | Render, Railway or Fly.io | Hosts that run Express; only once the core work is solid |
-| Repo layout | One repo, plain npm workspaces: client, server, optional shared | One install, one set of root scripts. Reviewer flow: clone, `npm install`, `npm start` |
+| Area               | Choice                                                          | Why                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build tool         | Vite + React + TypeScript                                       | Fast dev server and build; React and TypeScript are required                                                                                                         |
+| State              | Redux Toolkit with `createAsyncThunk`                           | RTK ships Redux Thunk by default, so this meets the Redux + Redux Thunk requirement; say so in the README                                                            |
+| Server             | Node + Express                                                  | Serves the built static files (required) and proxies `/api/search` to iTunes to avoid CORS                                                                           |
+| Not used           | Next.js, TanStack Start, TanStack Query                         | They bring their own server or replace the Redux thunks the brief asks for                                                                                           |
+| Components         | Function components and hooks only                              | The brief prefers hooks over classes                                                                                                                                 |
+| UI                 | Tailwind CSS v4 (`@tailwindcss/vite`)                           | Utility classes sit on real semantic elements, so markup stays visible; Styled Components is in maintenance mode, MUI hides markup behind `Box`/`Stack`              |
+| Tests              | Vitest + React Testing Library                                  | Same API as Jest with almost no config under Vite; README says why                                                                                                   |
+| Lint and format    | Biome                                                           | One tool and one config for linting and formatting, with accessibility and React hooks rules; ESLint needed TypeScript 6 and a peer-dependency override for jsx-a11y |
+| CI                 | GitHub Actions: lint, typecheck, test, build                    | Shows a production-grade workflow                                                                                                                                    |
+| Node               | 26 (current LTS), pinned in `.nvmrc` and `engines`              | Reproducible installs                                                                                                                                                |
+| Hosting (optional) | Render, Railway or Fly.io                                       | Hosts that run Express; only once the core work is solid                                                                                                             |
+| Repo layout        | One repo, plain npm workspaces: client, server, optional shared | One install, one set of root scripts. Reviewer flow: clone, `npm install`, `npm start`                                                                               |
 
 ## How to use this backlog
 
 Work the milestones in order; each one ends in a state you could submit.
 
 **Priority**
+
 - **Must**: required by the brief or by the agreed decisions.
 - **Should**: what a senior candidate is expected to show. Do these before any Could.
 - **Could**: polish and extras. Only once every Must and Should is done.
 
 **Definition of done for every task**
+
 - Code is on `main` through a pull request with green CI (lint, typecheck, tests, build).
 - New logic has unit tests; new components have React Testing Library tests that query by role or label.
 - No TypeScript `any`.
@@ -41,12 +44,12 @@ Work the milestones in order; each one ends in a state you could submit.
 
 ## Schedule (deadline Monday 21 December 2026)
 
-| Day | Target |
-|---|---|
-| Thu 17 Dec | M0, M1 |
-| Fri 18 Dec | M2, M3 |
-| Sat 19 Dec | M4, M5 |
-| Sun 20 Dec | M6, M7 |
+| Day        | Target                                                    |
+| ---------- | --------------------------------------------------------- |
+| Thu 17 Dec | M0, M1                                                    |
+| Fri 18 Dec | M2, M3                                                    |
+| Sat 19 Dec | M4, M5                                                    |
+| Sun 20 Dec | M6, M7                                                    |
 | Mon 21 Dec | Fresh-clone check, buffer, submit; M8 only if time allows |
 
 ## Milestones and tasks
@@ -62,7 +65,7 @@ Goal: an empty but fully wired project that anyone can clone, install and run.
 - [x] **Should** · Add `shared/` for the iTunes and `SearchResult` types used by both client and server; skip it if the types stay small.
 - [x] **Must** · Add a root `tsconfig.base.json` with `strict` on, extended by each workspace.
 - [x] **Must** · Pin the Node version (`.nvmrc` and `engines` in the root `package.json`, current LTS).
-- [ ] **Must** · Add ESLint (typescript-eslint, react-hooks, jsx-a11y) and Prettier once at the root, covering all workspaces.
+- [x] **Must** · Add Biome (lint and format, with accessibility and React hooks rules) once at the root, covering all workspaces. Replaces the original ESLint + Prettier plan; see the decisions table.
 - [ ] **Must** · Add the test runner (Vitest + jsdom for the client, Vitest for the server) with React Testing Library, `@testing-library/user-event` and `jest-dom`; one smoke test per workspace.
 - [ ] **Must** · Root scripts that drive every workspace: `dev` (client and server together, for example with `concurrently`), `test`, `build`, `start`, plus `lint` and `typecheck`. Each runs with `--workspaces` or `-w <name>`.
 - [x] **Must** · Make `npm start` build when needed (a `prestart` that runs `build`) and then start Express serving the client, so the reviewer flow is just clone, `npm install`, `npm start`.
@@ -196,19 +199,19 @@ Goal: extra credit, never at the cost of the core.
 
 Tick the last column before submitting.
 
-| Brief requirement | Where | Proof | Done |
-|---|---|---|---|
-| Search for an artist, album or song | M2 spike, M3, M4 | Search form tests; manual check with an artist, an album and a song | [ ] |
-| Results show matching artists, albums and/or songs | M3, M5 | `normaliseResult` tests; type label on each item | [ ] |
-| Limit to 10 items at a time | M3, M5 | List test shows 10 items after a search | [ ] |
-| Scroll down reveals 10 more | M5 | `useInfiniteScroll` tests; list test shows 20 after the sentinel fires | [ ] |
-| Notify when there are no results | M6 | No-results RTL test | [ ] |
-| Proxy calls through Node/Express to avoid CORS | M2 | Supertest route tests; no CORS errors in the browser | [ ] |
-| Markup structure | M4, M5, M7 | Landmarks, `<form role="search">`, `<ul>`/`<li>`, axe checks | [ ] |
-| Unit testing, at least | M0 to M7 | CI test step and coverage report | [ ] |
-| React, TypeScript, Redux, Redux Thunk | M0, M3 | `strict` TypeScript; RTK `createAsyncThunk` | [ ] |
-| Node + Express static serving | M2 | `npm start` serves `dist/` | [ ] |
-| Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5 | Function components only; Vitest + RTL; Tailwind | [ ] |
+| Brief requirement                                        | Where            | Proof                                                                  | Done |
+| -------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------- | ---- |
+| Search for an artist, album or song                      | M2 spike, M3, M4 | Search form tests; manual check with an artist, an album and a song    | [ ]  |
+| Results show matching artists, albums and/or songs       | M3, M5           | `normaliseResult` tests; type label on each item                       | [ ]  |
+| Limit to 10 items at a time                              | M3, M5           | List test shows 10 items after a search                                | [ ]  |
+| Scroll down reveals 10 more                              | M5               | `useInfiniteScroll` tests; list test shows 20 after the sentinel fires | [ ]  |
+| Notify when there are no results                         | M6               | No-results RTL test                                                    | [ ]  |
+| Proxy calls through Node/Express to avoid CORS           | M2               | Supertest route tests; no CORS errors in the browser                   | [ ]  |
+| Markup structure                                         | M4, M5, M7       | Landmarks, `<form role="search">`, `<ul>`/`<li>`, axe checks           | [ ]  |
+| Unit testing, at least                                   | M0 to M7         | CI test step and coverage report                                       | [ ]  |
+| React, TypeScript, Redux, Redux Thunk                    | M0, M3           | `strict` TypeScript; RTK `createAsyncThunk`                            | [ ]  |
+| Node + Express static serving                            | M2               | `npm start` serves `dist/`                                             | [ ]  |
+| Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5       | Function components only; Vitest + RTL; Tailwind                       | [ ]  |
 
 ## Risks and fallbacks
 

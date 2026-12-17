@@ -56,16 +56,16 @@ Work the milestones in order; each one ends in a state you could submit.
 Goal: an empty but fully wired project that anyone can clone, install and run.
 
 - [ ] **Must** · Create one GitHub repository (public, or private with the reviewers invited), with `main` as the default branch and a Node `.gitignore`.
-- [ ] **Must** · Set up plain npm workspaces (no Turborepo): a root `package.json` with `"workspaces": ["client", "server", "shared"]` and one root `package-lock.json`.
-- [ ] **Must** · Scaffold `client/` with Vite + React + TypeScript.
-- [ ] **Must** · Scaffold `server/` with Express + TypeScript (built with `tsc`, run in dev with `tsx watch`).
-- [ ] **Should** · Add `shared/` for the iTunes and `SearchResult` types used by both client and server; skip it if the types stay small.
-- [ ] **Must** · Add a root `tsconfig.base.json` with `strict` on, extended by each workspace.
-- [ ] **Must** · Pin the Node version (`.nvmrc` and `engines` in the root `package.json`, current LTS).
+- [x] **Must** · Set up plain npm workspaces (no Turborepo): a root `package.json` with `"workspaces": ["client", "server", "shared"]` and one root `package-lock.json`.
+- [x] **Must** · Scaffold `client/` with Vite + React + TypeScript.
+- [x] **Must** · Scaffold `server/` with Express + TypeScript (built with `tsc`, run in dev with `tsx watch`).
+- [x] **Should** · Add `shared/` for the iTunes and `SearchResult` types used by both client and server; skip it if the types stay small.
+- [x] **Must** · Add a root `tsconfig.base.json` with `strict` on, extended by each workspace.
+- [x] **Must** · Pin the Node version (`.nvmrc` and `engines` in the root `package.json`, current LTS).
 - [ ] **Must** · Add ESLint (typescript-eslint, react-hooks, jsx-a11y) and Prettier once at the root, covering all workspaces.
 - [ ] **Must** · Add the test runner (Vitest + jsdom for the client, Vitest for the server) with React Testing Library, `@testing-library/user-event` and `jest-dom`; one smoke test per workspace.
 - [ ] **Must** · Root scripts that drive every workspace: `dev` (client and server together, for example with `concurrently`), `test`, `build`, `start`, plus `lint` and `typecheck`. Each runs with `--workspaces` or `-w <name>`.
-- [ ] **Must** · Make `npm start` build when needed (a `prestart` that runs `build`) and then start Express serving the client, so the reviewer flow is just clone, `npm install`, `npm start`.
+- [x] **Must** · Make `npm start` build when needed (a `prestart` that runs `build`) and then start Express serving the client, so the reviewer flow is just clone, `npm install`, `npm start`.
 - [ ] **Should** · Set up Tailwind CSS v4 in the client and record the reason for the README.
 - [ ] **Should** · Protect `main`: require a PR and passing CI before merge.
 - [ ] **Could** · Add Husky + lint-staged to lint and format on commit.

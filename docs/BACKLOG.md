@@ -66,8 +66,8 @@ Goal: an empty but fully wired project that anyone can clone, install and run.
 - [x] **Must** · Add a root `tsconfig.base.json` with `strict` on, extended by each workspace.
 - [x] **Must** · Pin the Node version (`.nvmrc` and `engines` in the root `package.json`, current LTS).
 - [x] **Must** · Add Biome (lint and format, with accessibility and React hooks rules) once at the root, covering all workspaces. Replaces the original ESLint + Prettier plan; see the decisions table.
-- [ ] **Must** · Add the test runner (Vitest + jsdom for the client, Vitest for the server) with React Testing Library, `@testing-library/user-event` and `jest-dom`; one smoke test per workspace.
-- [ ] **Must** · Root scripts that drive every workspace: `dev` (client and server together, for example with `concurrently`), `test`, `build`, `start`, plus `lint` and `typecheck`. Each runs with `--workspaces` or `-w <name>`.
+- [x] **Must** · Add the test runner (Vitest + jsdom for the client, Vitest for the server) with React Testing Library, `@testing-library/user-event` and `jest-dom`; one smoke test per workspace.
+- [x] **Must** · Root scripts that drive every workspace: `dev` (client and server together, for example with `concurrently`), `test`, `build`, `start`, plus `lint` and `typecheck`. Each runs with `--workspaces` or `-w <name>`.
 - [x] **Must** · Make `npm start` build when needed (a `prestart` that runs `build`) and then start Express serving the client, so the reviewer flow is just clone, `npm install`, `npm start`.
 - [ ] **Should** · Set up Tailwind CSS v4 in the client and record the reason for the README.
 - [ ] **Should** · Protect `main`: require a PR and passing CI before merge.

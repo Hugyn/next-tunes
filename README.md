@@ -24,15 +24,16 @@ npm install
 npm start          # builds the client and server, then serves the app on one port
 ```
 
-| Script              | What it does                                              |
-| ------------------- | --------------------------------------------------------- |
-| `npm run dev`       | Vite dev server and Express API together, with hot reload |
-| `npm test`          | Unit tests in every workspace                             |
-| `npm run lint`      | Biome lint and format check                               |
-| `npm run lint:fix`  | Applies Biome's safe fixes and formatting                 |
-| `npm run typecheck` | TypeScript in strict mode, every workspace                |
-| `npm run build`     | Production build of client and server                     |
-| `npm start`         | Builds, then starts Express serving the built client      |
+| Script                  | What it does                                              |
+| ----------------------- | --------------------------------------------------------- |
+| `npm run dev`           | Vite dev server and Express API together, with hot reload |
+| `npm test`              | Unit tests in every workspace                             |
+| `npm run test:coverage` | Unit tests with a coverage report per workspace           |
+| `npm run lint`          | Biome lint and format check                               |
+| `npm run lint:fix`      | Applies Biome's safe fixes and formatting                 |
+| `npm run typecheck`     | TypeScript in strict mode, every workspace                |
+| `npm run build`         | Production build of client and server                     |
+| `npm start`             | Builds, then starts Express serving the built client      |
 
 ## Stack and why
 
@@ -63,7 +64,9 @@ docs/     Backlog
 
 Apple does not document the iTunes `offset` parameter. A short spike will decide between paging with `offset` and fetching up to 200 results once and revealing 10 at a time. The decision and the reasons will be recorded here.
 
-## Testing _(coming in M0 to M6)_
+## Testing _(more coming in M2 to M6)_
+
+Vitest runs the tests in each workspace: in a simulated browser (jsdom) for the client and in plain Node for the server. The `shared` workspace holds types only, so it has nothing to run.
 
 Unit tests cover the Express route (with Supertest and a mocked iTunes), the data layer (result normalising, the API client, the Redux slice and thunks, including stale-response races), the infinite scroll hook and every component state. Components are tested with React Testing Library through roles and labels. No test calls the real iTunes API.
 

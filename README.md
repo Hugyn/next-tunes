@@ -1,0 +1,77 @@
+# next-tunes
+
+Search the iTunes catalogue for artists, albums and songs. Results arrive 10 at a time, and scrolling down reveals 10 more.
+
+Built as a front-end technical test for Next.
+
+> **Status: in progress.** This README grows with each milestone. Sections marked _(coming in Mx)_ describe planned work that is not on `main` yet. Progress is tracked in [docs/BACKLOG.md](docs/BACKLOG.md).
+
+## What it does
+
+- A search form for an artist, album or song.
+- Matching artists, albums and songs, shown 10 at a time.
+- 10 more results when you scroll to the bottom, with a "Load more" button for keyboard and screen reader users.
+- A clear message when a search has no results, plus loading and error states with a retry.
+
+## Getting started _(coming in M0)_
+
+Requires Node 26 (see `.nvmrc`).
+
+```bash
+git clone https://github.com/Hugyn/next-tunes.git
+cd next-tunes
+npm install
+npm start          # builds the client and server, then serves the app on one port
+```
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Vite dev server and Express API together, with hot reload |
+| `npm test` | Unit tests in every workspace |
+| `npm run lint` | ESLint and Prettier checks |
+| `npm run typecheck` | TypeScript in strict mode, every workspace |
+| `npm run build` | Production build of client and server |
+| `npm start` | Builds, then starts Express serving the built client |
+
+## Stack and why
+
+| Area | Choice | Why |
+|---|---|---|
+| Build | Vite + React + TypeScript | React and TypeScript are required; Vite gives a fast dev server and a plain static build that Express can serve |
+| State | Redux Toolkit with `createAsyncThunk` | Redux Toolkit includes Redux Thunk by default, so `createAsyncThunk` meets the Redux + Redux Thunk requirement with less boilerplate |
+| Server | Node + Express | Serves the built client as static files (required) and proxies `/api/search` to iTunes, because the iTunes API does not allow cross-origin calls from the browser |
+| Styling | Tailwind CSS v4 | The brief encourages a CSS framework. Tailwind's classes sit directly on semantic elements (`<form>`, `<ul>`, `<li>`), so the markup stays easy to read. MUI would wrap it in layout components, and Styled Components is in maintenance mode |
+| Tests | Vitest + React Testing Library | Vitest shares Vite's config and keeps Jest's API (`describe`, `it`, `expect`), so the tests read like Jest tests with less setup |
+| CI | GitHub Actions | Lint, typecheck, test and build on every push and pull request |
+
+**Not used:** Next.js and TanStack Start bring their own server, which clashes with the required Express static serving. TanStack Query and RTK Query would replace the Redux thunks the brief asks for.
+
+## Project structure
+
+One repository with plain npm workspaces:
+
+```
+client/   Vite + React app
+server/   Express static server and iTunes proxy
+shared/   TypeScript types shared by client and server
+docs/     Backlog
+```
+
+## Paging approach _(coming in M2)_
+
+Apple does not document the iTunes `offset` parameter. A short spike will decide between paging with `offset` and fetching up to 200 results once and revealing 10 at a time. The decision and the reasons will be recorded here.
+
+## Testing _(coming in M0 to M6)_
+
+Unit tests cover the Express route (with Supertest and a mocked iTunes), the data layer (result normalising, the API client, the Redux slice and thunks, including stale-response races), the infinite scroll hook and every component state. Components are tested with React Testing Library through roles and labels. No test calls the real iTunes API.
+
+## Accessibility
+
+- Page landmarks: `<header>`, `<main>`, `<form role="search">` and a results `<section>` with a heading
+- A visible label on the search input, and a full keyboard path with visible focus
+- Result counts and state changes announced through an `aria-live` region
+- Colour contrast checked against WCAG 2.2 AA
+
+## What I would add in production _(coming in M7)_
+
+## Trade-offs and known limitations _(coming in M7)_

@@ -1,6 +1,7 @@
 import type { SearchResult } from '@next-tunes/shared';
 import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { scrollIntoView } from '../../test/intersectionObserver';
 import { renderWithStore } from '../../test/renderWithStore';
 import { ResultsList } from './ResultsList';
 import { searchMusic } from './searchSlice';
@@ -46,6 +47,24 @@ describe('ResultsList', () => {
     expect(items[0]).toHaveTextContent('Song 0');
     expect(items[0]).toHaveTextContent('Song · Adele');
     expect(screen.getByRole('heading', { name: 'Results for “adele”' })).toBeInTheDocument();
+  });
+
+  it('reveals 10 more each time the user scrolls to the end, then says it is the end', () => {
+    const { store } = renderWithStore(<ResultsList />);
+    act(() => {
+      store.dispatch(pending);
+      store.dispatch(fulfilled(Array.from({ length: 25 }, (_, i) => song(i))));
+    });
+    const countItems = () => within(screen.getByRole('list')).getAllByRole('listitem').length;
+    expect(countItems()).toBe(10);
+    expect(screen.queryByText('End of results')).not.toBeInTheDocument();
+
+    act(() => scrollIntoView());
+    expect(countItems()).toBe(20);
+
+    act(() => scrollIntoView());
+    expect(countItems()).toBe(25);
+    expect(screen.getByText('End of results')).toBeInTheDocument();
   });
 
   it('says so when nothing matches', () => {

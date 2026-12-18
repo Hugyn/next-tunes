@@ -38,6 +38,26 @@ describe('SearchForm', () => {
     expect(store.getState().search.term).toBe('coldplay');
   });
 
+  it('shows the animated placeholder only while the box is empty', async () => {
+    renderWithStore(<SearchForm />);
+    expect(screen.getByTestId('animated-placeholder')).toHaveTextContent(/^Search for/);
+
+    await userEvent.type(screen.getByRole('searchbox'), 'a');
+    expect(screen.queryByTestId('animated-placeholder')).not.toBeInTheDocument();
+
+    await userEvent.clear(screen.getByRole('searchbox'));
+    expect(screen.getByTestId('animated-placeholder')).toBeInTheDocument();
+  });
+
+  it('jumps to the search box with Ctrl+K', async () => {
+    renderWithStore(<SearchForm />);
+    expect(screen.getByRole('searchbox')).not.toHaveFocus();
+
+    await userEvent.keyboard('{Control>}k{/Control}');
+
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+  });
+
   it('does nothing for a blank term', async () => {
     const { store } = renderWithStore(<SearchForm />);
 

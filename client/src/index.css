@@ -1,1 +1,36 @@
 @import "tailwindcss";
+
+@theme {
+  /* Rolls the search placeholder's last word up through the four words in
+     SearchForm's ROLLING_WORDS. The column holds five (the first is repeated at
+     the end), so each step moves up one word, 20%. Each word holds for about
+     2 seconds. The last step lands on the repeated first word and the loop
+     restarts, so there is no jump. */
+  --animate-word-roll: word-roll 10s ease-in-out infinite;
+
+  @keyframes word-roll {
+    0%,
+    22% {
+      transform: translateY(0);
+    }
+    25%,
+    47% {
+      transform: translateY(-20%);
+    }
+    50%,
+    72% {
+      transform: translateY(-40%);
+    }
+    75%,
+    97% {
+      transform: translateY(-60%);
+    }
+    100% {
+      transform: translateY(-80%);
+    }
+  }
+}
+
+body {
+  @apply bg-slate-50;
+}

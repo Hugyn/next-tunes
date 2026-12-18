@@ -1,3 +1,6 @@
+import { ResultsList } from './features/search/ResultsList';
+import { SearchForm } from './features/search/SearchForm';
+
 function App() {
   return (
     <>
@@ -7,7 +10,8 @@ function App() {
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-slate-700">Search for an artist, album or song.</p>
+        <SearchForm />
+        <ResultsList />
       </main>
     </>
   );

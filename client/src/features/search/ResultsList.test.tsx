@@ -1,5 +1,6 @@
 import type { SearchResult } from '@next-tunes/shared';
 import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { scrollIntoView } from '../../test/intersectionObserver';
 import { renderWithStore } from '../../test/renderWithStore';
@@ -62,9 +63,52 @@ describe('ResultsList', () => {
     act(() => scrollIntoView());
     expect(countItems()).toBe(20);
 
+    expect(screen.getByTestId('scroll-fade')).toBeInTheDocument();
+
     act(() => scrollIntoView());
     expect(countItems()).toBe(25);
     expect(screen.getByText('End of results')).toBeInTheDocument();
+    expect(screen.queryByTestId('scroll-fade')).not.toBeInTheDocument();
+  });
+
+  it('filters by kind with the tags, and shows all again with All', async () => {
+    const album = (i: number): SearchResult => ({
+      id: `album-${i}`,
+      kind: 'album',
+      title: `Album ${i}`,
+      artistName: 'Adele',
+    });
+    const { store } = renderWithStore(<ResultsList />);
+    act(() => {
+      store.dispatch(pending);
+      store.dispatch(fulfilled([song(1), album(1), song(2), album(2)]));
+    });
+    const titles = () =>
+      within(screen.getByRole('list'))
+        .getAllByRole('listitem')
+        .map((item) => item.querySelector('p')?.textContent);
+    expect(screen.getByRole('group', { name: 'Filter results' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Albums' }));
+    expect(titles()).toEqual(['Album 1', 'Album 2']);
+    expect(screen.getByRole('button', { name: 'Albums' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+
+    await userEvent.click(screen.getByRole('button', { name: 'All' }));
+    expect(titles()).toEqual(['Song 1', 'Album 1', 'Song 2', 'Album 2']);
+  });
+
+  it('says so when a filter matches nothing', async () => {
+    const { store } = renderWithStore(<ResultsList />);
+    act(() => {
+      store.dispatch(pending);
+      store.dispatch(fulfilled([song(1)]));
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Artists' }));
+
+    expect(screen.getByText('No artists for “adele”.')).toBeInTheDocument();
   });
 
   it('says so when nothing matches', () => {

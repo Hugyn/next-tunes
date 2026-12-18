@@ -1,7 +1,14 @@
 import type { ItunesResult } from '@next-tunes/shared';
 import { configureStore } from '@reduxjs/toolkit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { searchMusic, searchReducer, selectHasMore, showMore } from './searchSlice';
+import {
+  searchMusic,
+  searchReducer,
+  selectHasMore,
+  selectVisibleResults,
+  setFilter,
+  showMore,
+} from './searchSlice';
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 
@@ -131,6 +138,38 @@ describe('showMore', () => {
     await store.dispatch(searchMusic('coldplay'));
 
     expect(store.getState().search.visibleCount).toBe(10);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('setFilter', () => {
+  const album = (id: number): ItunesResult => ({
+    wrapperType: 'collection',
+    collectionId: id,
+    collectionName: `Album ${id}`,
+    artistName: 'Adele',
+  });
+
+  it('shows 10 at a time from one kind only, and resets on a new search', async () => {
+    const mixed = Array.from({ length: 15 }, (_, i) => [song(i), album(i)]).flat();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ results: mixed })),
+    );
+    const store = makeStore();
+    await store.dispatch(searchMusic('adele'));
+
+    store.dispatch(setFilter('album'));
+    expect(selectVisibleResults(store.getState()).map((r) => r.kind)).toEqual(
+      Array(10).fill('album'),
+    );
+
+    store.dispatch(showMore());
+    expect(selectVisibleResults(store.getState())).toHaveLength(15);
+    expect(selectHasMore(store.getState())).toBe(false);
+
+    await store.dispatch(searchMusic('coldplay'));
+    expect(store.getState().search.filter).toBe('all');
     vi.unstubAllGlobals();
   });
 });

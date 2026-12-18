@@ -1,13 +1,22 @@
 import type { ItunesResult, SearchResult } from '@next-tunes/shared';
-import { createAsyncThunk, createSelector, createSlice } from '@reduxjs/toolkit';
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+  type PayloadAction,
+} from '@reduxjs/toolkit';
 import { toSearchResult } from './toSearchResult';
 
 export const PAGE_SIZE = 10;
 
+/** Which kind of result to show: everything, or one kind only. */
+export type ResultFilter = 'all' | SearchResult['kind'];
+
 export interface SearchState {
   term: string;
   results: SearchResult[];
-  /** How many of `results` are on screen. */
+  filter: ResultFilter;
+  /** How many of the filtered results are on screen. */
   visibleCount: number;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
@@ -16,10 +25,15 @@ export interface SearchState {
 const initialState: SearchState = {
   term: '',
   results: [],
+  filter: 'all',
   visibleCount: 0,
   status: 'idle',
   error: null,
 };
+
+function filterResults(results: SearchResult[], filter: ResultFilter): SearchResult[] {
+  return filter === 'all' ? results : results.filter((result) => result.kind === filter);
+}
 
 /** Calls our server, which calls iTunes, and converts every result. */
 export const searchMusic = createAsyncThunk('search/searchMusic', async (term: string) => {
@@ -38,7 +52,13 @@ const searchSlice = createSlice({
   reducers: {
     /** Reveals the next 10 results, or as many as are left. */
     showMore: (state) => {
-      state.visibleCount = Math.min(state.visibleCount + PAGE_SIZE, state.results.length);
+      const available = filterResults(state.results, state.filter).length;
+      state.visibleCount = Math.min(state.visibleCount + PAGE_SIZE, available);
+    },
+    /** Shows one kind of result, or all, starting again from the first 10. */
+    setFilter: (state, action: PayloadAction<ResultFilter>) => {
+      state.filter = action.payload;
+      state.visibleCount = Math.min(PAGE_SIZE, filterResults(state.results, state.filter).length);
     },
   },
   extraReducers: (builder) => {
@@ -46,6 +66,7 @@ const searchSlice = createSlice({
       .addCase(searchMusic.pending, (state, action) => {
         state.term = action.meta.arg;
         state.results = [];
+        state.filter = 'all';
         state.visibleCount = 0;
         state.status = 'loading';
         state.error = null;
@@ -62,17 +83,23 @@ const searchSlice = createSlice({
   },
 });
 
-export const { showMore } = searchSlice.actions;
+export const { showMore, setFilter } = searchSlice.actions;
 export const searchReducer = searchSlice.reducer;
 
 // Selectors: components read search state only through these.
 export const selectSearch = (state: { search: SearchState }) => state.search;
 
-/** The results on screen. Memoised, so components only re-render when they change. */
-export const selectVisibleResults = createSelector([selectSearch], (search) =>
-  search.results.slice(0, search.visibleCount),
+/** The results that match the chosen filter. */
+export const selectFilteredResults = createSelector([selectSearch], (search) =>
+  filterResults(search.results, search.filter),
 );
 
-/** True while some results are still hidden. */
+/** The results on screen. Memoised, so components only re-render when they change. */
+export const selectVisibleResults = createSelector(
+  [selectFilteredResults, selectSearch],
+  (filtered, search) => filtered.slice(0, search.visibleCount),
+);
+
+/** True while some of the filtered results are still hidden. */
 export const selectHasMore = (state: { search: SearchState }) =>
-  state.search.visibleCount < state.search.results.length;
+  state.search.visibleCount < selectFilteredResults(state).length;

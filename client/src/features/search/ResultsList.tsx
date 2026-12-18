@@ -1,12 +1,15 @@
 import { useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store';
+import { FilterTags } from './FilterTags';
+import { ResultItem } from './ResultItem';
 import { selectHasMore, selectSearch, selectVisibleResults, showMore } from './searchSlice';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
-const KIND_LABELS = { artist: 'Artist', album: 'Album', song: 'Song' } as const;
+// Used in "No songs for …" when a filter matches nothing.
+const FILTER_NAMES = { all: 'results', song: 'songs', artist: 'artists', album: 'albums' } as const;
 
 export function ResultsList() {
-  const { term, status, error, results } = useAppSelector(selectSearch);
+  const { term, status, error, results, filter } = useAppSelector(selectSearch);
   const visibleResults = useAppSelector(selectVisibleResults);
   const hasMore = useAppSelector(selectHasMore);
   const dispatch = useAppDispatch();
@@ -22,7 +25,13 @@ export function ResultsList() {
   }
 
   return (
-    <section aria-labelledby="results-heading" className="mt-8">
+    <section aria-labelledby="results-heading">
+      {status === 'succeeded' && results.length > 0 && (
+        <div className="mb-4">
+          <FilterTags />
+        </div>
+      )}
+
       <h2 id="results-heading" className="text-lg font-semibold text-slate-900">
         Results for “{term}”
       </h2>
@@ -35,21 +44,32 @@ export function ResultsList() {
         <p className="mt-4 text-slate-700">No results for “{term}”.</p>
       )}
 
+      {status === 'succeeded' && results.length > 0 && visibleResults.length === 0 && (
+        <p className="mt-4 text-slate-700">
+          No {FILTER_NAMES[filter]} for “{term}”.
+        </p>
+      )}
+
       {visibleResults.length > 0 && (
-        <ul className="mt-4 divide-y divide-slate-200">
+        <ul className="mt-4 flex flex-col gap-3">
           {visibleResults.map((result) => (
-            <li key={result.id} className="py-3">
-              <p className="font-medium text-slate-900">{result.title}</p>
-              <p className="text-sm text-slate-700">
-                {KIND_LABELS[result.kind]} · {result.artistName}
-              </p>
-            </li>
+            <ResultItem key={result.id} result={result} />
           ))}
         </ul>
       )}
 
       {/* Invisible marker: when it scrolls into view, 10 more results appear. */}
       <div ref={markerRef} aria-hidden="true" />
+
+      {/* Blurred fade at the bottom of the screen while more results are coming,
+          a hint that the list carries on. Purely visual. */}
+      {hasMore && (
+        <div
+          aria-hidden="true"
+          data-testid="scroll-fade"
+          className="pointer-events-none fixed inset-x-0 bottom-0 h-28 bg-linear-to-t from-slate-50 to-transparent backdrop-blur-[2px] [mask-image:linear-gradient(to_top,black_30%,transparent)]"
+        />
+      )}
 
       {status === 'succeeded' && results.length > 0 && !hasMore && (
         <p className="mt-4 text-center text-sm text-slate-700">End of results</p>

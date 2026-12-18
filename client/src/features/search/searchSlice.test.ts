@@ -1,7 +1,7 @@
 import type { ItunesResult } from '@next-tunes/shared';
 import { configureStore } from '@reduxjs/toolkit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { searchMusic, searchReducer } from './searchSlice';
+import { searchMusic, searchReducer, selectHasMore, showMore } from './searchSlice';
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
 
@@ -96,5 +96,41 @@ describe('searchMusic', () => {
     await store.dispatch(searchMusic('adele'));
 
     expect(store.getState().search.status).toBe('failed');
+  });
+});
+
+describe('showMore', () => {
+  it('reveals 10 more at a time, and stops at the last result', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ results: Array.from({ length: 25 }, (_, i) => song(i)) })),
+    );
+    const store = makeStore();
+    await store.dispatch(searchMusic('adele'));
+
+    store.dispatch(showMore());
+    expect(store.getState().search.visibleCount).toBe(20);
+    expect(selectHasMore(store.getState())).toBe(true);
+
+    store.dispatch(showMore());
+    expect(store.getState().search.visibleCount).toBe(25);
+    expect(selectHasMore(store.getState())).toBe(false);
+
+    vi.unstubAllGlobals();
+  });
+
+  it('goes back to 10 on a new search', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ results: Array.from({ length: 25 }, (_, i) => song(i)) })),
+    );
+    const store = makeStore();
+    await store.dispatch(searchMusic('adele'));
+    store.dispatch(showMore());
+
+    await store.dispatch(searchMusic('coldplay'));
+
+    expect(store.getState().search.visibleCount).toBe(10);
+    vi.unstubAllGlobals();
   });
 });

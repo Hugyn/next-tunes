@@ -35,7 +35,12 @@ export const searchMusic = createAsyncThunk('search/searchMusic', async (term: s
 const searchSlice = createSlice({
   name: 'search',
   initialState,
-  reducers: {},
+  reducers: {
+    /** Reveals the next 10 results, or as many as are left. */
+    showMore: (state) => {
+      state.visibleCount = Math.min(state.visibleCount + PAGE_SIZE, state.results.length);
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(searchMusic.pending, (state, action) => {
@@ -57,6 +62,7 @@ const searchSlice = createSlice({
   },
 });
 
+export const { showMore } = searchSlice.actions;
 export const searchReducer = searchSlice.reducer;
 
 // Selectors: components read search state only through these.
@@ -66,3 +72,7 @@ export const selectSearch = (state: { search: SearchState }) => state.search;
 export const selectVisibleResults = createSelector([selectSearch], (search) =>
   search.results.slice(0, search.visibleCount),
 );
+
+/** True while some results are still hidden. */
+export const selectHasMore = (state: { search: SearchState }) =>
+  state.search.visibleCount < state.search.results.length;

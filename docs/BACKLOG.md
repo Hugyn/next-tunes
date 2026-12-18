@@ -126,7 +126,6 @@ Done when: you can search by keyboard and by mouse.
 
 - [ ] `<ul>` of results: artwork, title, artist and type, linking to Apple Music; a placeholder for artists, who have no artwork
 - [ ] Show 10 results, then 10 more on scroll (`IntersectionObserver`)
-- [ ] "Show more" button that does the same for keyboard and screen reader users
 - [ ] "End of results" line
 - [ ] Tests: 10 results after a search, 20 after scrolling
 

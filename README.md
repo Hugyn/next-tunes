@@ -12,7 +12,7 @@ Built as a front-end technical test for Next.
 
 - A search form for an artist, album or song.
 - Matching artists, albums and songs, shown 10 at a time.
-- 10 more results when you scroll to the bottom, with a "Load more" button for keyboard and screen reader users.
+- 10 more results each time you scroll to the bottom, until there are no more.
 - A clear message when a search has no results, plus loading and error states with a retry.
 
 ## Getting started _(coming in M0)_

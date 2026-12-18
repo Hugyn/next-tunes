@@ -99,7 +99,7 @@ Acceptance: a PR with a deliberate failing test shows a red check and cannot mer
 - [x] Tests for the route, with iTunes mocked
 - [x] Mix the results, so the first 10 are not all artists
 - [x] Vite sends `/api` to Express in dev
-- [ ] Write the paging decision in the README
+- [x] Write the paging decision in the README
 
 Done when: searching `/api/search?term=adele` works in `npm run dev` and `npm start`.
 

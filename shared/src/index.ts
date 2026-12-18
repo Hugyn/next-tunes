@@ -26,3 +26,16 @@ export interface ItunesSong {
 }
 
 export type ItunesResult = ItunesArtist | ItunesAlbum | ItunesSong;
+
+/** One shape for every kind of result, ready for the UI. */
+export interface SearchResult {
+  /** Unique across kinds, e.g. "album-403037872". */
+  id: string;
+  kind: 'artist' | 'album' | 'song';
+  title: string;
+  artistName: string;
+  /** iTunes sends no artwork for artists. */
+  artworkUrl?: string;
+  /** Page for this result on Apple Music. */
+  url?: string;
+}

@@ -62,9 +62,16 @@ shared/   TypeScript types shared by client and server
 docs/     Backlog
 ```
 
-## Paging approach _(coming in M2)_
+## Paging approach
 
-Apple does not document the iTunes `offset` parameter. A short spike will decide between paging with `offset` and fetching up to 200 results once and revealing 10 at a time. The decision and the reasons will be recorded here.
+Before choosing how to page, I tested the real iTunes API:
+
+- **`offset` does not work.** Apple doesn't document it, and asking for results 11–20 mostly returned the first 10 again.
+- **One call for all three types leaves out albums.** A combined search for "adele" returned 210 results and not one album.
+
+So the server calls iTunes once each for artists, albums and songs (up to 50 of each), mixes them so every page shows all three, and returns the list. The browser keeps it and shows 10 at a time, so scrolling never calls iTunes again.
+
+The trade-off: each search costs 3 of the roughly 20 calls a minute Apple allows, and a search stops at 150 results.
 
 ## Testing _(more coming in M2 to M6)_
 

@@ -109,7 +109,7 @@ Done when: searching `/api/search?term=adele` works in `npm run dev` and `npm st
 - [x] `searchMusic` thunk calls `/api/search`
 - [x] Search slice holds the term, results, status, error and how many results are visible
 - [x] `showMore` reveals 10 more; a new search goes back to 10
-- [ ] Ignore a slow reply to an older search
+- [x] Ignore a slow reply to an older search
 - [x] Unit tests for the slice and the thunk
 
 Done when: the whole search works in tests, without any UI.
@@ -124,7 +124,7 @@ Done when: you can search by keyboard and by mouse.
 
 ### M5. Results list and infinite scroll
 
-- [ ] `<ul>` of results: artwork, title, artist and type, linking to Apple Music; a placeholder for artists, who have no artwork
+- [x] `<ul>` of results: artwork, title, artist and type, linking to Apple Music; a placeholder for artists, who have no artwork
 - [x] Show 10 results, then 10 more on scroll (`IntersectionObserver`)
 - [x] "End of results" line
 - [x] Tests: 10 results after a search, 20 after scrolling

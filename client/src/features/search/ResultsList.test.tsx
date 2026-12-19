@@ -18,11 +18,59 @@ const song = (i: number): SearchResult => ({
 const pending = searchMusic.pending('request-1', 'adele');
 const fulfilled = (results: SearchResult[]) => searchMusic.fulfilled(results, 'request-1', 'adele');
 
-describe('ResultsList', () => {
-  it('shows nothing before the first search', () => {
-    const { container } = renderWithStore(<ResultsList />);
+/** The visible results area (a labelled <section>), not the hidden announcement. */
+const resultsSection = () => screen.getByRole('region', { name: /results for/i });
 
-    expect(container).toBeEmptyDOMElement();
+describe('ResultsList', () => {
+  it('shows a prompt before the first search, and no results section', () => {
+    renderWithStore(<ResultsList />);
+
+    expect(
+      screen.getByText('Search for an artist, album or song to get started.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('tells screen readers what is happening as results load, scroll and filter', async () => {
+    const album = (i: number): SearchResult => ({
+      id: `album-${i}`,
+      kind: 'album',
+      title: `Album ${i}`,
+      artistName: 'Adele',
+    });
+    const { store } = renderWithStore(<ResultsList />);
+    const status = screen.getByRole('status');
+
+    act(() => {
+      store.dispatch(pending);
+    });
+    expect(status).toHaveTextContent('Searching for “adele”…');
+
+    act(() => {
+      store.dispatch(fulfilled([...Array.from({ length: 24 }, (_, i) => song(i)), album(1)]));
+    });
+    expect(status).toHaveTextContent('Showing 10 of 25 results for “adele”.');
+
+    act(() => scrollIntoView());
+    expect(status).toHaveTextContent('Showing 20 of 25 results for “adele”.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Albums' }));
+    expect(status).toHaveTextContent('Showing 1 of 1 albums for “adele”.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Artists' }));
+    expect(status).toHaveTextContent('No artists for “adele”.');
+  });
+
+  it('announces when nothing matches the search', () => {
+    const { store } = renderWithStore(<ResultsList />);
+
+    act(() => {
+      store.dispatch(pending);
+      store.dispatch(fulfilled([]));
+    });
+
+    expect(screen.getByRole('status')).toHaveTextContent('No results for “adele”.');
   });
 
   it('shows a loading message while searching', () => {
@@ -108,7 +156,7 @@ describe('ResultsList', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Artists' }));
 
-    expect(screen.getByText('No artists for “adele”.')).toBeInTheDocument();
+    expect(within(resultsSection()).getByText('No artists for “adele”.')).toBeInTheDocument();
   });
 
   it('says so when nothing matches', () => {
@@ -119,7 +167,7 @@ describe('ResultsList', () => {
       store.dispatch(fulfilled([]));
     });
 
-    expect(screen.getByText('No results for “adele”.')).toBeInTheDocument();
+    expect(within(resultsSection()).getByText('No results for “adele”.')).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 

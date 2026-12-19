@@ -9,14 +9,12 @@ const ROLLING_WORDS = ['songs', 'artists', 'albums', 'music'] as const;
 // The first word is repeated at the end, so the loop restarts without a jump.
 const ROLLING_COLUMN = [...ROLLING_WORDS, ROLLING_WORDS[0]];
 
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
-
 export function SearchForm() {
   const dispatch = useAppDispatch();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isEmpty, setIsEmpty] = useState(true);
 
-  // Ctrl+K (⌘K on a Mac) jumps to the search box from anywhere on the page.
+  // Ctrl+K (⌘K on a Mac) still jumps to the search box from anywhere on the page.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -49,7 +47,7 @@ export function SearchForm() {
         type="search"
         onChange={(event) => setIsEmpty(event.target.value === '')}
         aria-keyshortcuts="Control+K Meta+K"
-        className="h-12 w-full rounded-3xl border border-slate-200 bg-white pr-4 pl-12 text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-slate-300 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900 sm:pr-24"
+        className="h-14 w-full rounded-full border border-slate-200 bg-white pr-28 pl-12 text-lg text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-slate-300 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
       />
       {/* Animated placeholder. A native placeholder cannot animate, so this sits
           over the empty input. Screen readers use the label instead. */}
@@ -57,7 +55,7 @@ export function SearchForm() {
         <span
           aria-hidden="true"
           data-testid="animated-placeholder"
-          className="pointer-events-none absolute inset-y-0 left-12 flex items-center gap-1 text-slate-500"
+          className="pointer-events-none absolute inset-y-0 left-12 flex items-center gap-1 text-lg text-slate-500"
         >
           Search for
           <span className="inline-block h-6 overflow-hidden">
@@ -72,36 +70,25 @@ export function SearchForm() {
           </span>
         </span>
       )}
+      {/* Magnifier: decoration only, the Search button does the work. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate-500"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
       <button
         type="submit"
-        aria-label="Search"
-        className="absolute inset-y-0 left-0 flex w-12 items-center justify-center rounded-l-2xl text-slate-500 hover:text-slate-900 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+        className="absolute inset-y-1.5 right-1.5 rounded-3xl bg-slate-900 px-5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          className="size-5"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
+        Search
       </button>
-      {/* Shortcut hint: shown on screens wide enough to have a keyboard. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-3 hidden items-center gap-1 sm:flex"
-      >
-        <kbd className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-xs text-slate-600">
-          {isMac ? '⌘' : 'Ctrl'}
-        </kbd>
-        <kbd className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-sans text-xs text-slate-600">
-          K
-        </kbd>
-      </span>
     </form>
   );
 }

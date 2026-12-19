@@ -1,7 +1,7 @@
 import type { SearchResult } from '@next-tunes/shared';
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { scrollIntoView } from '../../test/intersectionObserver';
 import { renderWithStore } from '../../test/renderWithStore';
 import { ResultsList } from './ResultsList';
@@ -133,6 +133,31 @@ describe('ResultsList', () => {
       );
     });
 
-    expect(screen.getByText('iTunes is not responding.')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('iTunes is not responding.');
+  });
+
+  it('searches again for the same term when Try again is clicked', async () => {
+    const itunesSong = {
+      wrapperType: 'track',
+      trackId: 1,
+      trackName: 'Hello',
+      artistName: 'Adele',
+    };
+    const fetchMock = vi.fn(async () => Response.json({ results: [itunesSong] }));
+    vi.stubGlobal('fetch', fetchMock);
+    const { store } = renderWithStore(<ResultsList />);
+    act(() => {
+      store.dispatch(pending);
+      store.dispatch(
+        searchMusic.rejected(new Error('iTunes is not responding.'), 'request-1', 'adele'),
+      );
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/search?term=adele');
+    expect(await screen.findByText('Hello')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

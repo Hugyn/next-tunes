@@ -38,13 +38,27 @@ function filterResults(results: SearchResult[], filter: ResultFilter): SearchRes
   return filter === 'all' ? results : results.filter((result) => result.kind === filter);
 }
 
+const OFFLINE_MESSAGE = "Can't reach the server. Check your connection and try again.";
+const GENERIC_MESSAGE = 'Something went wrong. Please try again.';
+
 /** Calls our server, which calls iTunes, and converts every result. */
 export const searchMusic = createAsyncThunk('search/searchMusic', async (term: string) => {
-  const response = await fetch(`/api/search?term=${encodeURIComponent(term)}`);
-  const body = (await response.json()) as { results?: ItunesResult[]; error?: string };
+  let response: Response;
+  try {
+    response = await fetch(`/api/search?term=${encodeURIComponent(term)}`);
+  } catch {
+    // fetch only throws when no reply came back at all: offline, or the server is down.
+    throw new Error(OFFLINE_MESSAGE);
+  }
+
+  // An error page from a proxy may not be JSON; treat it as an empty body.
+  const body = (await response.json().catch(() => ({}))) as {
+    results?: ItunesResult[];
+    error?: string;
+  };
 
   if (!response.ok || !body.results) {
-    throw new Error(body.error ?? 'Something went wrong. Please try again.');
+    throw new Error(body.error ?? GENERIC_MESSAGE);
   }
   return body.results.map(toSearchResult);
 });
@@ -88,7 +102,7 @@ const searchSlice = createSlice({
           return;
         }
         state.status = 'failed';
-        state.error = action.error.message ?? 'Something went wrong. Please try again.';
+        state.error = action.error.message ?? GENERIC_MESSAGE;
       });
   },
 });

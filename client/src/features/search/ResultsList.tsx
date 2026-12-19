@@ -2,7 +2,13 @@ import { useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { FilterTags } from './FilterTags';
 import { ResultItem } from './ResultItem';
-import { selectHasMore, selectSearch, selectVisibleResults, showMore } from './searchSlice';
+import {
+  searchMusic,
+  selectHasMore,
+  selectSearch,
+  selectVisibleResults,
+  showMore,
+} from './searchSlice';
 import { useInfiniteScroll } from './useInfiniteScroll';
 
 // Used in "No songs for …" when a filter matches nothing.
@@ -38,7 +44,19 @@ export function ResultsList() {
 
       {status === 'loading' && <p className="mt-4 text-slate-700">Searching…</p>}
 
-      {status === 'failed' && <p className="mt-4 text-red-700">{error}</p>}
+      {status === 'failed' && (
+        // role="alert" makes screen readers announce the error as soon as it appears.
+        <div role="alert" className="mt-4 flex flex-col items-start gap-3">
+          <p className="text-red-700">{error}</p>
+          <button
+            type="button"
+            onClick={() => void dispatch(searchMusic(term))}
+            className="rounded-3xl bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
       {status === 'succeeded' && results.length === 0 && (
         <p className="mt-4 text-slate-700">No results for “{term}”.</p>

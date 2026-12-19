@@ -137,7 +137,7 @@ Done when: the brief's "10 at a time, 10 more on scroll" works in tests and by h
 
 - [x] "No results for …" message
 - [x] Loading message
-- [ ] Error message with a "Try again" button
+- [x] Error message with a "Try again" button
 - [ ] Short prompt before the first search
 - [ ] Tests for each state
 

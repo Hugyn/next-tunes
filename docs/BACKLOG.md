@@ -105,36 +105,38 @@ Done when: searching `/api/search?term=adele` works in `npm run dev` and `npm st
 
 ### M3. Redux
 
-- [ ] Turn the three iTunes shapes into one `SearchResult` (id, type, title, artist, artwork, link)
-- [ ] `searchMusic` thunk calls `/api/search`
-- [ ] Search slice holds the term, results, status, error and how many results are visible
-- [ ] `showMore` reveals 10 more; a new search goes back to 10
+- [x] Turn the three iTunes shapes into one `SearchResult` (id, type, title, artist, artwork, link)
+- [x] `searchMusic` thunk calls `/api/search`
+- [x] Search slice holds the term, results, status, error and how many results are visible
+- [x] `showMore` reveals 10 more; a new search goes back to 10
 - [ ] Ignore a slow reply to an older search
-- [ ] Unit tests for the slice and the thunk
+- [x] Unit tests for the slice and the thunk
 
 Done when: the whole search works in tests, without any UI.
 
 ### M4. Search form
 
-- [ ] `<form role="search">` with a visible label, a search input and a submit button
-- [ ] Submitting starts a search; a blank term does nothing
-- [ ] Tests: search with Enter, search with the button, blank term
+- [x] `<form role="search">` with a label (hidden visually to match the design, read by screen readers), a search input and a submit button
+- [x] Submitting starts a search; a blank term does nothing
+- [x] Tests: search with Enter, search with the button, blank term
 
 Done when: you can search by keyboard and by mouse.
 
 ### M5. Results list and infinite scroll
 
 - [ ] `<ul>` of results: artwork, title, artist and type, linking to Apple Music; a placeholder for artists, who have no artwork
-- [ ] Show 10 results, then 10 more on scroll (`IntersectionObserver`)
-- [ ] "End of results" line
-- [ ] Tests: 10 results after a search, 20 after scrolling
+- [x] Show 10 results, then 10 more on scroll (`IntersectionObserver`)
+- [x] "End of results" line
+- [x] Tests: 10 results after a search, 20 after scrolling
+
+- [x] Extra: filter tags (All, Songs, Artists, Albums) that keep the 10-at-a-time scrolling within the filter
 
 Done when: the brief's "10 at a time, 10 more on scroll" works in tests and by hand.
 
 ### M6. Empty, loading and error states
 
-- [ ] "No results for …" message
-- [ ] Loading message
+- [x] "No results for …" message
+- [x] Loading message
 - [ ] Error message with a "Try again" button
 - [ ] Short prompt before the first search
 - [ ] Tests for each state
@@ -143,7 +145,7 @@ Done when: `qwxzjvkqpzzx` shows the no-results message, and stopping the server 
 
 ### M7. Accessibility and README
 
-- [ ] Page structure: `<header>` with `<h1>`, `<main>`, and a results `<section>` with a heading
+- [x] Page structure: `<header>` with `<h1>`, `<main>`, and a results `<section>` with a heading
 - [ ] Screen readers hear result counts and "no results" (`aria-live`)
 - [ ] Visible focus, readable contrast, and a layout that works from 320 px wide
 - [ ] README: how to run it, the choices and why, how it is tested, known limits, what I would add in production, a screenshot

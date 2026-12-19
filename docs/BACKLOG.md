@@ -138,15 +138,15 @@ Done when: the brief's "10 at a time, 10 more on scroll" works in tests and by h
 - [x] "No results for …" message
 - [x] Loading message
 - [x] Error message with a "Try again" button
-- [ ] Short prompt before the first search
-- [ ] Tests for each state
+- [x] Short prompt before the first search
+- [x] Tests for each state
 
 Done when: `qwxzjvkqpzzx` shows the no-results message, and stopping the server shows the error.
 
 ### M7. Accessibility and README
 
 - [x] Page structure: `<header>` with `<h1>`, `<main>`, and a results `<section>` with a heading
-- [ ] Screen readers hear result counts and "no results" (`aria-live`)
+- [x] Screen readers hear result counts and "no results" (`aria-live`)
 - [ ] Visible focus, readable contrast, and a layout that works from 320 px wide
 - [ ] README: how to run it, the choices and why, how it is tested, known limits, what I would add in production, a screenshot
 - [ ] Final check from a fresh clone: `npm install`, `npm start`

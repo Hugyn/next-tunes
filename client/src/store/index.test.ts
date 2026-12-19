@@ -10,6 +10,7 @@ describe('store', () => {
       visibleCount: 0,
       status: 'idle',
       error: null,
+      latestRequestId: null,
     });
   });
 });

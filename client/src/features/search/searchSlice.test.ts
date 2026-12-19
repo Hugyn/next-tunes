@@ -149,7 +149,22 @@ describe('searchMusic', () => {
 
     await store.dispatch(searchMusic('adele'));
 
-    expect(store.getState().search.status).toBe('failed');
+    expect(store.getState().search).toMatchObject({
+      status: 'failed',
+      error: "Can't reach the server. Check your connection and try again.",
+    });
+  });
+
+  it('fails with a general message when the error reply is not JSON', async () => {
+    fetchMock.mockResolvedValue(new Response('<h1>Bad Gateway</h1>', { status: 502 }));
+    const store = makeStore();
+
+    await store.dispatch(searchMusic('adele'));
+
+    expect(store.getState().search).toMatchObject({
+      status: 'failed',
+      error: 'Something went wrong. Please try again.',
+    });
   });
 });
 

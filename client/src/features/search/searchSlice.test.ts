@@ -96,6 +96,53 @@ describe('searchMusic', () => {
     });
   });
 
+  it('ignores a slow reply to an older search', async () => {
+    // Each fetch waits until the test says which reply arrives.
+    const replies: Record<string, (response: Response) => void> = {};
+    fetchMock.mockImplementation(
+      (url) =>
+        new Promise((resolve) => {
+          replies[new URL(url, 'http://test').searchParams.get('term') ?? ''] = resolve;
+        }),
+    );
+    const store = makeStore();
+
+    const adele = store.dispatch(searchMusic('adele'));
+    const coldplay = store.dispatch(searchMusic('coldplay'));
+
+    // The newer search answers first...
+    replies.coldplay?.(Response.json({ results: [song(1)] }));
+    await coldplay;
+    // ...then the older one finally answers.
+    replies.adele?.(Response.json({ results: [song(2), song(3)] }));
+    await adele;
+
+    const state = store.getState().search;
+    expect(state.term).toBe('coldplay');
+    expect(state.results.map((result) => result.id)).toEqual(['song-1']);
+    expect(state.status).toBe('succeeded');
+  });
+
+  it('ignores a failure from an older search', async () => {
+    let failAdele: (error: Error) => void = () => {};
+    fetchMock
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            failAdele = reject;
+          }),
+      )
+      .mockResolvedValueOnce(Response.json({ results: [song(1)] }));
+    const store = makeStore();
+
+    const adele = store.dispatch(searchMusic('adele'));
+    await store.dispatch(searchMusic('coldplay'));
+    failAdele(new TypeError('Failed to fetch'));
+    await adele;
+
+    expect(store.getState().search).toMatchObject({ term: 'coldplay', status: 'succeeded' });
+  });
+
   it('fails when the server cannot be reached', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     const store = makeStore();

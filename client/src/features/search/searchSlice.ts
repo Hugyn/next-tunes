@@ -20,6 +20,8 @@ export interface SearchState {
   visibleCount: number;
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
   error: string | null;
+  /** ID of the latest search. Replies to any older search are ignored. */
+  latestRequestId: string | null;
 }
 
 const initialState: SearchState = {
@@ -29,6 +31,7 @@ const initialState: SearchState = {
   visibleCount: 0,
   status: 'idle',
   error: null,
+  latestRequestId: null,
 };
 
 function filterResults(results: SearchResult[], filter: ResultFilter): SearchResult[] {
@@ -64,6 +67,7 @@ const searchSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(searchMusic.pending, (state, action) => {
+        state.latestRequestId = action.meta.requestId;
         state.term = action.meta.arg;
         state.results = [];
         state.filter = 'all';
@@ -72,11 +76,17 @@ const searchSlice = createSlice({
         state.error = null;
       })
       .addCase(searchMusic.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.latestRequestId) {
+          return; // a reply to an older search: a newer one has started since
+        }
         state.results = action.payload;
         state.visibleCount = Math.min(PAGE_SIZE, action.payload.length);
         state.status = 'succeeded';
       })
       .addCase(searchMusic.rejected, (state, action) => {
+        if (action.meta.requestId !== state.latestRequestId) {
+          return;
+        }
         state.status = 'failed';
         state.error = action.error.message ?? 'Something went wrong. Please try again.';
       });

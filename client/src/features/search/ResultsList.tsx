@@ -104,7 +104,7 @@ export function ResultsList() {
           )}
 
           {visibleResults.length > 0 && (
-            <ul className="mt-4 flex flex-col gap-3">
+            <ul className="mt-4 flex animate-fade-in flex-col gap-3 motion-reduce:animate-none">
               {visibleResults.map((result) => (
                 <ResultItem key={result.id} result={result} />
               ))}

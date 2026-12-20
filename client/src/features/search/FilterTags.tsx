@@ -31,7 +31,7 @@ export function FilterTags() {
               type="button"
               aria-pressed={isActive}
               onClick={() => dispatch(setFilter(value))}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium focus:outline-2 focus:outline-offset-2 focus:outline-slate-900 ${
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
                 isActive
                   ? 'border-slate-900 bg-slate-900 text-white'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:text-slate-900'

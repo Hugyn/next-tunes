@@ -1,6 +1,4 @@
-import type { SearchResult } from '@next-tunes/shared';
-
-export type SearchKind = SearchResult['kind'];
+import type { SearchKind } from './searchSlice';
 
 const KINDS: { value: SearchKind; label: string }[] = [
   { value: 'song', label: 'Songs' },

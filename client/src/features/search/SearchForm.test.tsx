@@ -92,6 +92,16 @@ describe('SearchForm', () => {
       expect(songs).toHaveAttribute('aria-pressed', 'false');
     });
 
+    it('searches only the kinds picked', async () => {
+      renderWithStore(<SearchForm />);
+      await userEvent.click(searchbox());
+      await userEvent.click(screen.getByRole('button', { name: 'Songs' }));
+
+      await userEvent.type(searchbox(), 'adele{Enter}');
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/search?term=adele&types=song');
+    });
+
     it('closes on Escape', async () => {
       renderWithStore(<SearchForm />);
       await userEvent.click(searchbox());

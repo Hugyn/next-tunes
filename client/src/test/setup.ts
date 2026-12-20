@@ -6,7 +6,9 @@ import { installFakeIntersectionObserver } from './intersectionObserver';
 
 installFakeIntersectionObserver();
 
-// Unmount whatever the previous test rendered, so tests never share a DOM.
+// Unmount whatever the previous test rendered and forget saved searches,
+// so tests never share a DOM or localStorage.
 afterEach(() => {
   cleanup();
+  localStorage.clear();
 });

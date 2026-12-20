@@ -9,11 +9,15 @@ import { toSearchResult } from './toSearchResult';
 
 export const PAGE_SIZE = 10;
 
+export type SearchKind = SearchResult['kind'];
+
 /** Which kind of result to show: everything, or one kind only. */
-export type ResultFilter = 'all' | SearchResult['kind'];
+export type ResultFilter = 'all' | SearchKind;
 
 export interface SearchState {
   term: string;
+  /** The kinds picked in the "I'm looking for" card. None means every kind. */
+  kinds: SearchKind[];
   results: SearchResult[];
   filter: ResultFilter;
   /** How many of the filtered results are on screen. */
@@ -26,6 +30,7 @@ export interface SearchState {
 
 const initialState: SearchState = {
   term: '',
+  kinds: [],
   results: [],
   filter: 'all',
   visibleCount: 0,
@@ -41,11 +46,20 @@ function filterResults(results: SearchResult[], filter: ResultFilter): SearchRes
 const OFFLINE_MESSAGE = "Can't reach the server. Check your connection and try again.";
 const GENERIC_MESSAGE = 'Something went wrong. Please try again.';
 
-/** Calls our server, which calls iTunes, and converts every result. */
-export const searchMusic = createAsyncThunk('search/searchMusic', async (term: string) => {
+/**
+ * Calls our server, which calls iTunes, and converts every result.
+ * Searches only the kinds picked in the card, if any.
+ */
+export const searchMusic = createAsyncThunk<
+  SearchResult[],
+  string,
+  { state: { search: SearchState } }
+>('search/searchMusic', async (term, { getState }) => {
+  const { kinds } = getState().search;
+  const types = kinds.length > 0 ? `&types=${kinds.join(',')}` : '';
   let response: Response;
   try {
-    response = await fetch(`/api/search?term=${encodeURIComponent(term)}`);
+    response = await fetch(`/api/search?term=${encodeURIComponent(term)}${types}`);
   } catch {
     // fetch only throws when no reply came back at all: offline, or the server is down.
     throw new Error(OFFLINE_MESSAGE);
@@ -71,6 +85,13 @@ const searchSlice = createSlice({
     showMore: (state) => {
       const available = filterResults(state.results, state.filter).length;
       state.visibleCount = Math.min(state.visibleCount + PAGE_SIZE, available);
+    },
+    /** Picks or unpicks a kind in the "I'm looking for" card. Applies from the next search. */
+    toggleKind: (state, action: PayloadAction<SearchKind>) => {
+      const kind = action.payload;
+      state.kinds = state.kinds.includes(kind)
+        ? state.kinds.filter((k) => k !== kind)
+        : [...state.kinds, kind];
     },
     /** Shows one kind of result, or all, starting again from the first 10. */
     setFilter: (state, action: PayloadAction<ResultFilter>) => {
@@ -107,7 +128,7 @@ const searchSlice = createSlice({
   },
 });
 
-export const { showMore, setFilter } = searchSlice.actions;
+export const { showMore, setFilter, toggleKind } = searchSlice.actions;
 export const searchReducer = searchSlice.reducer;
 
 // Selectors: components read search state only through these.

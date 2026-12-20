@@ -8,6 +8,7 @@ import {
   selectVisibleResults,
   setFilter,
   showMore,
+  toggleKind,
 } from './searchSlice';
 
 const fetchMock = vi.fn<(url: string) => Promise<Response>>();
@@ -52,6 +53,17 @@ describe('searchMusic', () => {
     await makeStore().dispatch(searchMusic('guns & roses'));
 
     expect(fetchMock).toHaveBeenCalledWith('/api/search?term=guns%20%26%20roses');
+  });
+
+  it('sends the kinds picked in the card', async () => {
+    fetchMock.mockResolvedValue(Response.json({ results: [] }));
+    const store = makeStore();
+    store.dispatch(toggleKind('song'));
+    store.dispatch(toggleKind('album'));
+
+    await store.dispatch(searchMusic('adele'));
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/search?term=adele&types=song,album');
   });
 
   it('stores the converted results and shows the first 10', async () => {
@@ -233,5 +245,17 @@ describe('setFilter', () => {
     await store.dispatch(searchMusic('coldplay'));
     expect(store.getState().search.filter).toBe('all');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('toggleKind', () => {
+  it('picks a kind, then unpicks it', () => {
+    const store = makeStore();
+
+    store.dispatch(toggleKind('song'));
+    expect(store.getState().search.kinds).toEqual(['song']);
+
+    store.dispatch(toggleKind('song'));
+    expect(store.getState().search.kinds).toEqual([]);
   });
 });

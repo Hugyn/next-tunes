@@ -1,7 +1,7 @@
 import { type FocusEvent, type FormEvent, useEffect, useRef, useState } from 'react';
-import { useAppDispatch } from '../../store';
-import { SearchFilters, type SearchKind } from './SearchFilters';
-import { searchMusic } from './searchSlice';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { SearchFilters } from './SearchFilters';
+import { searchMusic, selectSearch, toggleKind } from './searchSlice';
 
 // The placeholder's last word rolls through these, in order. The `word-roll`
 // animation in index.css is timed for exactly four words.
@@ -15,14 +15,7 @@ export function SearchForm() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isEmpty, setIsEmpty] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
-  // Kept here for now; it moves to the store when the server can search by kind.
-  const [kinds, setKinds] = useState<SearchKind[]>([]);
-
-  function toggleKind(kind: SearchKind) {
-    setKinds((current) =>
-      current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind],
-    );
-  }
+  const { kinds } = useAppSelector(selectSearch);
 
   // The card stays open while focus is anywhere in the form, and closes when it leaves.
   function handleBlur(event: FocusEvent<HTMLFormElement>) {
@@ -115,7 +108,7 @@ export function SearchForm() {
       >
         Search
       </button>
-      {isOpen && <SearchFilters selected={kinds} onToggle={toggleKind} />}
+      {isOpen && <SearchFilters selected={kinds} onToggle={(kind) => dispatch(toggleKind(kind))} />}
     </form>
   );
 }

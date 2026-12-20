@@ -5,6 +5,7 @@ describe('store', () => {
   it('starts with an empty, idle search', () => {
     expect(store.getState().search).toEqual({
       term: '',
+      kinds: [],
       results: [],
       filter: 'all',
       visibleCount: 0,

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithStore } from '../../test/renderWithStore';
@@ -140,13 +140,23 @@ describe('SearchForm', () => {
       expect(searchbox()).toHaveFocus();
     });
 
-    it('closes on Escape', async () => {
+    it('closes on Escape, keeping what was typed', async () => {
       renderWithStore(<SearchForm />);
-      await userEvent.click(searchbox());
+      await userEvent.type(searchbox(), 'adele');
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
 
-      await userEvent.keyboard('{Escape}');
+      act(() => {
+        searchbox().dispatchEvent(escape);
+      });
 
       expect(card()).not.toBeInTheDocument();
+      // The browser clears a search box on Escape unless this default is prevented.
+      expect(escape.defaultPrevented).toBe(true);
+      expect(searchbox()).toHaveValue('adele');
     });
 
     it('closes when focus leaves the form', async () => {

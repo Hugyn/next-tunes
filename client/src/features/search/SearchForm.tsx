@@ -1,4 +1,11 @@
-import { type FocusEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import {
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { RecentSearches } from './RecentSearches';
@@ -27,16 +34,25 @@ export function SearchForm() {
     }
   }
 
+  // Escape closes the card. A search box also clears its text on Escape, so that is
+  // stopped while the card is open: the first Escape closes, a second one clears.
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLFormElement>) {
+    if (event.key === 'Escape' && isOpen) {
+      event.preventDefault();
+      setIsOpen(false);
+    }
+  }
+
   // Ctrl+K (⌘K on a Mac) still jumps to the search box from anywhere on the page.
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
+    function handleShortcut(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         inputRef.current?.focus();
       }
     }
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    document.addEventListener('keydown', handleShortcut);
+    return () => document.removeEventListener('keydown', handleShortcut);
   }, []);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -84,7 +100,7 @@ export function SearchForm() {
       onSubmit={handleSubmit}
       onFocus={() => setIsOpen(true)}
       onBlur={handleBlur}
-      onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
+      onKeyDown={handleKeyDown}
       className="relative w-full"
     >
       <label htmlFor="search-term" className="sr-only">
@@ -105,7 +121,7 @@ export function SearchForm() {
           setIsOpen(true);
         }}
         aria-keyshortcuts="Control+K Meta+K"
-        className="h-14 w-full rounded-full border border-slate-200 bg-white pr-28 pl-12 text-lg text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-slate-300 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+        className="h-14 w-full rounded-full border border-slate-200 bg-white pr-28 pl-12 text-base text-slate-900 sm:text-lg shadow-sm placeholder:text-slate-500 focus:border-slate-300 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
       />
       {/* Animated placeholder. A native placeholder cannot animate, so this sits
           over the empty input. Screen readers use the label instead. */}
@@ -113,7 +129,7 @@ export function SearchForm() {
         <span
           aria-hidden="true"
           data-testid="animated-placeholder"
-          className="pointer-events-none absolute inset-y-0 left-12 flex items-center gap-1 text-lg text-slate-500"
+          className="pointer-events-none absolute inset-y-0 left-12 flex items-center gap-1 text-base text-slate-500 sm:text-lg"
         >
           Search for
           <span className="inline-block h-6 overflow-hidden">
@@ -143,7 +159,7 @@ export function SearchForm() {
       </svg>
       <button
         type="submit"
-        className="absolute inset-y-1.5 right-1.5 rounded-3xl bg-slate-900 px-5 text-sm font-medium text-white hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+        className="absolute inset-y-1.5 right-1.5 rounded-3xl bg-slate-900 px-5 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
       >
         Search
       </button>

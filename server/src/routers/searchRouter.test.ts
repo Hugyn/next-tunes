@@ -20,7 +20,23 @@ describe('GET /api/search', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ results: [adele] });
-    expect(searchItunes).toHaveBeenCalledWith('adele');
+    expect(searchItunes).toHaveBeenCalledWith('adele', []);
+  });
+
+  it('passes the chosen types on', async () => {
+    vi.mocked(searchItunes).mockResolvedValue([]);
+
+    await request(app).get('/api/search').query({ term: 'adele', types: 'song,album' });
+
+    expect(searchItunes).toHaveBeenCalledWith('adele', ['song', 'album']);
+  });
+
+  it('answers 400 for an unknown type', async () => {
+    const res = await request(app).get('/api/search').query({ term: 'adele', types: 'song,video' });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Types must be song, artist or album.' });
+    expect(searchItunes).not.toHaveBeenCalled();
   });
 
   it('returns an empty list when nothing matches', async () => {

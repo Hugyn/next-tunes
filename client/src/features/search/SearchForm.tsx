@@ -64,6 +64,8 @@ export function SearchForm() {
         id="search-term"
         name="term"
         type="search"
+        // Turns off the browser's list of past searches, which would cover the card.
+        autoComplete="off"
         onChange={(event) => setIsEmpty(event.target.value === '')}
         aria-keyshortcuts="Control+K Meta+K"
         className="h-14 w-full rounded-full border border-slate-200 bg-white pr-28 pl-12 text-lg text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-slate-300 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"

@@ -1,6 +1,6 @@
 # iTunes search technical test: project backlog
 
-Working copy of [backlog.pdf](backlog.pdf). Tick tasks here as they merge to `main`.
+Tick tasks here as they merge to `main`.
 
 ## Overview
 

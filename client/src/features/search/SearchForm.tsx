@@ -1,5 +1,7 @@
 import { type FocusEvent, type FormEvent, useEffect, useRef, useState } from 'react';
+import { useRecentSearches } from '../../hooks/useRecentSearches';
 import { useAppDispatch, useAppSelector } from '../../store';
+import { RecentSearches } from './RecentSearches';
 import { SearchFilters } from './SearchFilters';
 import { searchMusic, selectSearch, toggleKind } from './searchSlice';
 
@@ -16,6 +18,7 @@ export function SearchForm() {
   const [isEmpty, setIsEmpty] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const { kinds } = useAppSelector(selectSearch);
+  const recent = useRecentSearches();
 
   // The card stays open while focus is anywhere in the form, and closes when it leaves.
   function handleBlur(event: FocusEvent<HTMLFormElement>) {
@@ -40,9 +43,37 @@ export function SearchForm() {
     event.preventDefault();
     const term = String(new FormData(event.currentTarget).get('term') ?? '').trim();
     if (term) {
-      void dispatch(searchMusic(term));
-      setIsOpen(false);
+      search(term);
     }
+  }
+
+  function search(term: string) {
+    void dispatch(searchMusic(term));
+    recent.add(term);
+    setIsOpen(false);
+  }
+
+  /** Runs a recent search again, with its term back in the box. */
+  function pickRecent(term: string) {
+    if (inputRef.current) {
+      inputRef.current.value = term;
+      inputRef.current.focus();
+    }
+    setIsEmpty(false);
+    search(term);
+  }
+
+  // Once the list is empty its buttons are gone, so focus goes back to the box, not the page.
+  function removeRecent(term: string) {
+    recent.remove(term);
+    if (recent.searches.length === 1) {
+      inputRef.current?.focus();
+    }
+  }
+
+  function clearRecent() {
+    recent.clear();
+    inputRef.current?.focus();
   }
 
   return (
@@ -66,7 +97,13 @@ export function SearchForm() {
         type="search"
         // Turns off the browser's list of past searches, which would cover the card.
         autoComplete="off"
-        onChange={(event) => setIsEmpty(event.target.value === '')}
+        // After a search the card closes but focus stays here, so clicking or typing
+        // in the box opens it again.
+        onClick={() => setIsOpen(true)}
+        onChange={(event) => {
+          setIsEmpty(event.target.value === '');
+          setIsOpen(true);
+        }}
         aria-keyshortcuts="Control+K Meta+K"
         className="h-14 w-full rounded-full border border-slate-200 bg-white pr-28 pl-12 text-lg text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-slate-300 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
       />
@@ -110,7 +147,16 @@ export function SearchForm() {
       >
         Search
       </button>
-      {isOpen && <SearchFilters selected={kinds} onToggle={(kind) => dispatch(toggleKind(kind))} />}
+      {isOpen && (
+        <SearchFilters selected={kinds} onToggle={(kind) => dispatch(toggleKind(kind))}>
+          <RecentSearches
+            searches={recent.searches}
+            onPick={pickRecent}
+            onRemove={removeRecent}
+            onClear={clearRecent}
+          />
+        </SearchFilters>
+      )}
     </form>
   );
 }

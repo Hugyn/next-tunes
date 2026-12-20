@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithStore } from '../../test/renderWithStore';
@@ -100,6 +100,44 @@ describe('SearchForm', () => {
       await userEvent.type(searchbox(), 'adele{Enter}');
 
       expect(fetchMock).toHaveBeenCalledWith('/api/search?term=adele&types=song');
+    });
+
+    it('lists recent searches and runs one again when clicked', async () => {
+      renderWithStore(<SearchForm />);
+      await userEvent.type(searchbox(), 'adele{Enter}');
+      await userEvent.clear(searchbox());
+      await userEvent.type(searchbox(), 'drake{Enter}');
+      fetchMock.mockClear();
+
+      await userEvent.click(searchbox());
+      const recent = within(screen.getByRole('list', { name: 'Recent' }));
+      expect(recent.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+        'drake',
+        'adele',
+      ]);
+
+      await userEvent.click(recent.getByRole('button', { name: 'adele' }));
+
+      expect(fetchMock).toHaveBeenCalledWith('/api/search?term=adele');
+      expect(searchbox()).toHaveValue('adele');
+      expect(card()).not.toBeInTheDocument();
+    });
+
+    it('removes a recent search, or clears them all', async () => {
+      renderWithStore(<SearchForm />);
+      await userEvent.type(searchbox(), 'adele{Enter}');
+      await userEvent.clear(searchbox());
+      await userEvent.type(searchbox(), 'drake{Enter}');
+      await userEvent.click(searchbox());
+
+      await userEvent.click(
+        screen.getByRole('button', { name: 'Remove adele from recent searches' }),
+      );
+      expect(screen.queryByRole('button', { name: 'adele' })).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+      expect(screen.queryByRole('list', { name: 'Recent' })).not.toBeInTheDocument();
+      expect(searchbox()).toHaveFocus();
     });
 
     it('closes on Escape', async () => {

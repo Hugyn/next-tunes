@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { SearchKind } from './searchSlice';
 
 const KINDS: { value: SearchKind; label: string }[] = [
@@ -10,10 +11,12 @@ interface SearchFiltersProps {
   /** The kinds picked. None picked means search everything. */
   selected: SearchKind[];
   onToggle: (kind: SearchKind) => void;
+  /** Shown under the chips, such as recent searches. */
+  children?: ReactNode;
 }
 
 /** The card under the search box: toggle chips for what the user is looking for. */
-export function SearchFilters({ selected, onToggle }: SearchFiltersProps) {
+export function SearchFilters({ selected, onToggle, children }: SearchFiltersProps) {
   return (
     <div
       // Clicking the card's blank space focuses the card, not the page, so it stays open.
@@ -60,6 +63,7 @@ export function SearchFilters({ selected, onToggle }: SearchFiltersProps) {
           })}
         </div>
       </fieldset>
+      {children}
     </div>
   );
 }

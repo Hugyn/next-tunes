@@ -143,19 +143,19 @@ describe('SearchForm', () => {
     it('closes on Escape, keeping what was typed', async () => {
       renderWithStore(<SearchForm />);
       await userEvent.type(searchbox(), 'adele');
-      const escape = new KeyboardEvent('keydown', {
+      const escapeKey = new KeyboardEvent('keydown', {
         key: 'Escape',
         bubbles: true,
         cancelable: true,
       });
 
       act(() => {
-        searchbox().dispatchEvent(escape);
+        searchbox().dispatchEvent(escapeKey);
       });
 
       expect(card()).not.toBeInTheDocument();
       // The browser clears a search box on Escape unless this default is prevented.
-      expect(escape.defaultPrevented).toBe(true);
+      expect(escapeKey.defaultPrevented).toBe(true);
       expect(searchbox()).toHaveValue('adele');
     });
 

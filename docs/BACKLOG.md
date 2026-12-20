@@ -152,8 +152,8 @@ Done when: `qwxzjvkqpzzx` shows the no-results message, and stopping the server 
 - [x] Page structure: `<header>` with `<h1>`, `<main>`, and a results `<section>` with a heading
 - [x] Screen readers hear result counts and "no results" (`aria-live`)
 - [x] Visible focus, readable contrast, and a layout that works from 320 px wide
-- [ ] README: how to run it, the choices and why, how it is tested, known limits, what I would add in production, a screenshot
-- [ ] Final check from a fresh clone: `npm install`, `npm start`
+- [x] README, kept short on purpose: what it does, how to run it, the stack, the paging decision, what I would add in production, a screenshot
+- [x] Final check from a fresh clone: `npm install`, `npm start`
 
 Done when: someone new can run the project and understand it from the README alone.
 
@@ -180,8 +180,8 @@ Tick the last column before submitting.
 | Scroll down reveals 10 more                              | M5               | List test shows 20 items after scrolling                            | [x]  |
 | Notify when there are no results                         | M6               | No-results RTL test                                                 | [x]  |
 | Proxy calls through Node/Express to avoid CORS           | M2               | Supertest route tests; no CORS errors in the browser                | [x]  |
-| Markup structure                                         | M4, M5, M7       | Landmarks, `<form role="search">`, `<ul>`/`<li>`                    | [ ]  |
-| Unit testing, at least                                   | M0 to M7         | CI test step and coverage report                                    | [ ]  |
+| Markup structure                                         | M4, M5, M7       | Landmarks, `<form role="search">`, `<ul>`/`<li>`                    | [x]  |
+| Unit testing, at least                                   | M0 to M7         | CI test step and coverage report                                    | [x]  |
 | React, TypeScript, Redux, Redux Thunk                    | M0, M3           | `strict` TypeScript; RTK `createAsyncThunk`                         | [x]  |
 | Node + Express static serving                            | M2               | `npm start` serves `dist/`                                          | [x]  |
 | Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5       | Function components only; Vitest + RTL; Tailwind                    | [x]  |

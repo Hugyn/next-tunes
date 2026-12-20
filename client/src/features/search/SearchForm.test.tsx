@@ -66,4 +66,53 @@ describe('SearchForm', () => {
     expect(store.getState().search.status).toBe('idle');
     expect(fetchMock).not.toHaveBeenCalled();
   });
+  describe('the "I\'m looking for" card', () => {
+    const searchbox = () => screen.getByRole('searchbox', { name: /search for an artist/i });
+    const card = () => screen.queryByRole('group', { name: "I'm looking for" });
+
+    it('opens when the search box is focused', async () => {
+      renderWithStore(<SearchForm />);
+      expect(card()).not.toBeInTheDocument();
+
+      await userEvent.click(searchbox());
+
+      expect(card()).toBeInTheDocument();
+    });
+
+    it('toggles a kind on and off', async () => {
+      renderWithStore(<SearchForm />);
+      await userEvent.click(searchbox());
+      const songs = screen.getByRole('button', { name: 'Songs' });
+
+      await userEvent.click(songs);
+      expect(songs).toHaveAttribute('aria-pressed', 'true');
+      expect(card()).toBeInTheDocument();
+
+      await userEvent.click(songs);
+      expect(songs).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('closes on Escape', async () => {
+      renderWithStore(<SearchForm />);
+      await userEvent.click(searchbox());
+
+      await userEvent.keyboard('{Escape}');
+
+      expect(card()).not.toBeInTheDocument();
+    });
+
+    it('closes when focus leaves the form', async () => {
+      renderWithStore(
+        <>
+          <SearchForm />
+          <button type="button">Elsewhere</button>
+        </>,
+      );
+      await userEvent.click(searchbox());
+
+      await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }));
+
+      expect(card()).not.toBeInTheDocument();
+    });
+  });
 });

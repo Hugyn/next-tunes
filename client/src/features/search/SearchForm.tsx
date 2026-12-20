@@ -1,5 +1,6 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FocusEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 import { useAppDispatch } from '../../store';
+import { SearchFilters, type SearchKind } from './SearchFilters';
 import { searchMusic } from './searchSlice';
 
 // The placeholder's last word rolls through these, in order. The `word-roll`
@@ -13,6 +14,22 @@ export function SearchForm() {
   const dispatch = useAppDispatch();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isEmpty, setIsEmpty] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
+  // Kept here for now; it moves to the store when the server can search by kind.
+  const [kinds, setKinds] = useState<SearchKind[]>([]);
+
+  function toggleKind(kind: SearchKind) {
+    setKinds((current) =>
+      current.includes(kind) ? current.filter((k) => k !== kind) : [...current, kind],
+    );
+  }
+
+  // The card stays open while focus is anywhere in the form, and closes when it leaves.
+  function handleBlur(event: FocusEvent<HTMLFormElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsOpen(false);
+    }
+  }
 
   // Ctrl+K (⌘K on a Mac) still jumps to the search box from anywhere on the page.
   useEffect(() => {
@@ -31,12 +48,21 @@ export function SearchForm() {
     const term = String(new FormData(event.currentTarget).get('term') ?? '').trim();
     if (term) {
       void dispatch(searchMusic(term));
+      setIsOpen(false);
     }
   }
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: the newer <search> element is not yet recognised by every screen reader or by Testing Library, so the form carries the search landmark role
-    <form role="search" onSubmit={handleSubmit} className="relative w-full">
+    // biome-ignore lint/a11y/noNoninteractiveElementInteractions: focus, blur and Escape bubble up from the input and chips inside; the form itself is not clickable
+    <form
+      role="search"
+      onSubmit={handleSubmit}
+      onFocus={() => setIsOpen(true)}
+      onBlur={handleBlur}
+      onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
+      className="relative w-full"
+    >
       <label htmlFor="search-term" className="sr-only">
         Search for an artist, album or song
       </label>
@@ -89,6 +115,7 @@ export function SearchForm() {
       >
         Search
       </button>
+      {isOpen && <SearchFilters selected={kinds} onToggle={toggleKind} />}
     </form>
   );
 }

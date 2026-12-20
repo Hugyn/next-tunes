@@ -8,7 +8,7 @@ const KIND_LABELS = { artist: 'Artist', album: 'Album', song: 'Song' } as const;
  */
 export function ResultItem({ result }: { result: SearchResult }) {
   return (
-    <li className="relative flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-slate-900 has-[a]:hover:border-slate-300 has-[a]:hover:shadow-sm">
+    <li className="relative flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-slate-900 has-[a]:hover:border-slate-300 has-[a]:hover:shadow-sm">
       {result.artworkUrl ? (
         // alt is empty: the title next to it already says what the image shows.
         <img

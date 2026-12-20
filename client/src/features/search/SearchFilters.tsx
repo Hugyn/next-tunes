@@ -38,7 +38,7 @@ export function SearchFilters({ selected, onToggle, children }: SearchFiltersPro
                 // when clicked, so the card would close before the click landed.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onToggle(value)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium focus:outline-2 focus:outline-offset-2 focus:outline-slate-900 ${
+                className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 ${
                   isOn
                     ? 'border-slate-300 bg-white text-slate-900 shadow-xs'
                     : 'border-transparent bg-slate-100 text-slate-600 hover:text-slate-900'

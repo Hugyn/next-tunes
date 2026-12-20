@@ -20,7 +20,7 @@ export function RecentSearches({ searches, onPick, onRemove, onClear }: RecentSe
         <button
           type="button"
           onClick={onClear}
-          className="rounded text-sm text-slate-600 hover:text-slate-900 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+          className="rounded text-sm text-slate-600 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
         >
           Clear all
         </button>
@@ -31,7 +31,7 @@ export function RecentSearches({ searches, onPick, onRemove, onClear }: RecentSe
             <button
               type="button"
               onClick={() => onPick(term)}
-              className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-left text-slate-900 hover:bg-slate-100 focus:outline-2 focus:outline-slate-900"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-2 py-2 text-left text-slate-900 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-slate-900"
             >
               {/* Clock: decoration only. */}
               <svg
@@ -52,7 +52,7 @@ export function RecentSearches({ searches, onPick, onRemove, onClear }: RecentSe
               type="button"
               onClick={() => onRemove(term)}
               aria-label={`Remove ${term} from recent searches`}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus:outline-2 focus:outline-slate-900"
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-slate-900"
             >
               <svg
                 aria-hidden="true"

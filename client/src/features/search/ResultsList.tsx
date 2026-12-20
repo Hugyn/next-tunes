@@ -88,7 +88,7 @@ export function ResultsList() {
               <button
                 type="button"
                 onClick={() => void dispatch(searchMusic(term))}
-                className="rounded-3xl bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus:outline-2 focus:outline-offset-2 focus:outline-slate-900"
+                className="rounded-3xl bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
               >
                 Try again
               </button>

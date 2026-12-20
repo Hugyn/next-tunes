@@ -60,7 +60,7 @@ M2 to M7 were trimmed to what is needed, so every task there counts as a Must.
 
 Goal: an empty but fully wired project that anyone can clone, install and run.
 
-- [ ] **Must** · Create one GitHub repository (public, or private with the reviewers invited), with `main` as the default branch and a Node `.gitignore`.
+- [x] **Must** · Create one GitHub repository (public, or private with the reviewers invited), with `main` as the default branch and a Node `.gitignore`.
 - [x] **Must** · Set up plain npm workspaces (no Turborepo): a root `package.json` with `"workspaces": ["client", "server", "shared"]` and one root `package-lock.json`.
 - [x] **Must** · Scaffold `client/` with Vite + React + TypeScript.
 - [x] **Must** · Scaffold `server/` with Express + TypeScript (built with `tsc`, run in dev with `tsx watch`).
@@ -100,6 +100,7 @@ Acceptance: a PR with a deliberate failing test shows a red check and cannot mer
 - [x] Mix the results, so the first 10 are not all artists
 - [x] Vite sends `/api` to Express in dev
 - [x] Write the paging decision in the README
+- [x] Optional `types=song,artist,album` on `/api/search`: fewer types fetch more of each (3 × 50, 2 × 100, 1 × 200), 400 for an unknown type
 
 Done when: searching `/api/search?term=adele` works in `npm run dev` and `npm start`.
 
@@ -129,14 +130,17 @@ Done when: you can search by keyboard and by mouse.
 - [x] "End of results" line
 - [x] Tests: 10 results after a search, 20 after scrolling
 
-- [x] Extra: filter tags (All, Songs, Artists, Albums) that keep the 10-at-a-time scrolling within the filter
+- [x] Extra: filter tags (All, Songs, Artists, Albums) that keep the 10-at-a-time scrolling within the filter; only the searched types get a tag, and none after a single-type search
+- [x] Extra: "I'm looking for" card under the search box, with type chips that decide what the search fetches
+- [x] Extra: recent searches in the card (last 5, kept in localStorage), to run again, remove or clear
+- [x] Extra: logo in the header
 
 Done when: the brief's "10 at a time, 10 more on scroll" works in tests and by hand.
 
 ### M6. Empty, loading and error states
 
 - [x] "No results for …" message
-- [x] Loading message
+- [x] Loading state: shimmering skeleton cards, then the results fade in
 - [x] Error message with a "Try again" button
 - [x] Short prompt before the first search
 - [x] Tests for each state
@@ -170,22 +174,22 @@ Tick the last column before submitting.
 
 | Brief requirement                                        | Where            | Proof                                                               | Done |
 | -------------------------------------------------------- | ---------------- | ------------------------------------------------------------------- | ---- |
-| Search for an artist, album or song                      | M2 spike, M3, M4 | Search form tests; manual check with an artist, an album and a song | [ ]  |
-| Results show matching artists, albums and/or songs       | M3, M5           | `SearchResult` tests; type label on each item                       | [ ]  |
-| Limit to 10 items at a time                              | M3, M5           | List test shows 10 items after a search                             | [ ]  |
-| Scroll down reveals 10 more                              | M5               | List test shows 20 items after scrolling                            | [ ]  |
-| Notify when there are no results                         | M6               | No-results RTL test                                                 | [ ]  |
-| Proxy calls through Node/Express to avoid CORS           | M2               | Supertest route tests; no CORS errors in the browser                | [ ]  |
+| Search for an artist, album or song                      | M2 spike, M3, M4 | Search form tests; manual check with an artist, an album and a song | [x]  |
+| Results show matching artists, albums and/or songs       | M3, M5           | `SearchResult` tests; type label on each item                       | [x]  |
+| Limit to 10 items at a time                              | M3, M5           | List test shows 10 items after a search                             | [x]  |
+| Scroll down reveals 10 more                              | M5               | List test shows 20 items after scrolling                            | [x]  |
+| Notify when there are no results                         | M6               | No-results RTL test                                                 | [x]  |
+| Proxy calls through Node/Express to avoid CORS           | M2               | Supertest route tests; no CORS errors in the browser                | [x]  |
 | Markup structure                                         | M4, M5, M7       | Landmarks, `<form role="search">`, `<ul>`/`<li>`                    | [ ]  |
 | Unit testing, at least                                   | M0 to M7         | CI test step and coverage report                                    | [ ]  |
-| React, TypeScript, Redux, Redux Thunk                    | M0, M3           | `strict` TypeScript; RTK `createAsyncThunk`                         | [ ]  |
-| Node + Express static serving                            | M2               | `npm start` serves `dist/`                                          | [ ]  |
-| Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5       | Function components only; Vitest + RTL; Tailwind                    | [ ]  |
+| React, TypeScript, Redux, Redux Thunk                    | M0, M3           | `strict` TypeScript; RTK `createAsyncThunk`                         | [x]  |
+| Node + Express static serving                            | M2               | `npm start` serves `dist/`                                          | [x]  |
+| Encouraged: hooks, Jest-style tests + RTL, CSS framework | M0, M4, M5       | Function components only; Vitest + RTL; Tailwind                    | [x]  |
 
 ## Risks and fallbacks
 
-- **iTunes paging.** `offset` does not work. Each search fetches up to 50 of each type once, and the browser shows 10 at a time.
-- **iTunes rate limit** (about 20 calls a minute, and each search makes 3). Search on submit, not on every keystroke, and mock the API in every test.
+- **iTunes paging.** `offset` does not work. Each search fetches everything once (50 of each type, or 100 or 200 when fewer types are picked), and the browser shows 10 at a time.
+- **iTunes rate limit** (about 20 calls a minute, and each search makes 1 to 3). Search on submit, not on every keystroke, and mock the API in every test.
 - **`IntersectionObserver` in jsdom.** It does not exist there. Fallback: a small reusable mock in the test setup file.
 - **Scope creep.** No M8 work until every Must and Should in M0 to M7 is ticked.
 - **Fresh-clone failures.** Fallback: pinned Node version, `npm ci` in CI, and the final fresh-clone check in M7.

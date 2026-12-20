@@ -151,7 +151,7 @@ Done when: `qwxzjvkqpzzx` shows the no-results message, and stopping the server 
 
 - [x] Page structure: `<header>` with `<h1>`, `<main>`, and a results `<section>` with a heading
 - [x] Screen readers hear result counts and "no results" (`aria-live`)
-- [ ] Visible focus, readable contrast, and a layout that works from 320 px wide
+- [x] Visible focus, readable contrast, and a layout that works from 320 px wide
 - [ ] README: how to run it, the choices and why, how it is tested, known limits, what I would add in production, a screenshot
 - [ ] Final check from a fresh clone: `npm install`, `npm start`
 

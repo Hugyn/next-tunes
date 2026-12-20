@@ -47,6 +47,20 @@ describe('searchItunes', () => {
     ]);
   });
 
+  it.each([
+    { kinds: [], entities: ['musicArtist', 'album', 'song'], limit: '50' },
+    { kinds: ['song', 'album'] as const, entities: ['album', 'song'], limit: '100' },
+    { kinds: ['song'] as const, entities: ['song'], limit: '200' },
+  ])('asks for $limit each of $entities', async ({ kinds, entities, limit }) => {
+    fetchMock.mockImplementation(async () => Response.json({ results: [] }));
+
+    await searchItunes('adele', kinds);
+
+    const asked = fetchMock.mock.calls.map(([url]) => new URL(url).searchParams);
+    expect(asked.map((params) => params.get('entity'))).toEqual(entities);
+    expect(asked.every((params) => params.get('limit') === limit)).toBe(true);
+  });
+
   it('throws when iTunes responds with an error', async () => {
     fetchMock.mockImplementation(async () => new Response('', { status: 403 }));
 

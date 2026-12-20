@@ -8,16 +8,22 @@ const FILTERS: { value: ResultFilter; label: string }[] = [
   { value: 'album', label: 'Albums' },
 ];
 
-/** Tag buttons that show all results, or only one kind. */
+/**
+ * Tag buttons that show all results, or only one kind. Only the kinds the search
+ * asked for get a tag, so there is never a tag that is sure to show nothing.
+ */
 export function FilterTags() {
-  const { filter } = useAppSelector(selectSearch);
+  const { filter, searchedKinds } = useAppSelector(selectSearch);
   const dispatch = useAppDispatch();
+  const tags = FILTERS.filter(
+    ({ value }) => value === 'all' || searchedKinds.length === 0 || searchedKinds.includes(value),
+  );
 
   return (
     <fieldset>
       <legend className="sr-only">Filter results</legend>
       <div className="flex flex-wrap gap-2">
-        {FILTERS.map(({ value, label }) => {
+        {tags.map(({ value, label }) => {
           const isActive = filter === value;
           return (
             <button

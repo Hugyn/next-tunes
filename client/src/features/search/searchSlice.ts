@@ -18,6 +18,8 @@ export interface SearchState {
   term: string;
   /** The kinds picked in the "I'm looking for" card. None means every kind. */
   kinds: SearchKind[];
+  /** The kinds the current results were searched with. The card may have changed since. */
+  searchedKinds: SearchKind[];
   results: SearchResult[];
   filter: ResultFilter;
   /** How many of the filtered results are on screen. */
@@ -31,6 +33,7 @@ export interface SearchState {
 const initialState: SearchState = {
   term: '',
   kinds: [],
+  searchedKinds: [],
   results: [],
   filter: 'all',
   visibleCount: 0,
@@ -105,6 +108,7 @@ const searchSlice = createSlice({
         state.latestRequestId = action.meta.requestId;
         state.term = action.meta.arg;
         state.results = [];
+        state.searchedKinds = state.kinds;
         state.filter = 'all';
         state.visibleCount = 0;
         state.status = 'loading';

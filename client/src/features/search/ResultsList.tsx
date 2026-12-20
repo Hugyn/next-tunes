@@ -41,7 +41,9 @@ function describeResults(
 
 export function ResultsList() {
   const search = useAppSelector(selectSearch);
-  const { term, status, error, results, filter } = search;
+  const { term, status, error, results, filter, searchedKinds } = search;
+  // A search for one kind only has nothing to filter.
+  const showTags = status === 'succeeded' && results.length > 0 && searchedKinds.length !== 1;
   const filteredCount = useAppSelector(selectFilteredResults).length;
   const visibleResults = useAppSelector(selectVisibleResults);
   const hasMore = useAppSelector(selectHasMore);
@@ -67,7 +69,7 @@ export function ResultsList() {
         </div>
       ) : (
         <section aria-labelledby="results-heading" aria-busy={status === 'loading'}>
-          {status === 'succeeded' && results.length > 0 && (
+          {showTags && (
             <div className="mb-4">
               <FilterTags />
             </div>

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { scrollIntoView } from '../../test/intersectionObserver';
 import { renderWithStore } from '../../test/renderWithStore';
 import { ResultsList } from './ResultsList';
-import { searchMusic } from './searchSlice';
+import { searchMusic, toggleKind } from './searchSlice';
 
 const song = (i: number): SearchResult => ({
   id: `song-${i}`,
@@ -145,6 +145,36 @@ describe('ResultsList', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'All' }));
     expect(titles()).toEqual(['Song 1', 'Album 1', 'Song 2', 'Album 2']);
+  });
+
+  it('shows no filter tags after a search for one kind only', () => {
+    const { store } = renderWithStore(<ResultsList />);
+
+    act(() => {
+      store.dispatch(toggleKind('song'));
+      store.dispatch(pending);
+      store.dispatch(fulfilled([song(1)]));
+    });
+
+    expect(screen.queryByRole('group', { name: 'Filter results' })).not.toBeInTheDocument();
+  });
+
+  it('only offers tags for the kinds searched', () => {
+    const { store } = renderWithStore(<ResultsList />);
+
+    act(() => {
+      store.dispatch(toggleKind('song'));
+      store.dispatch(toggleKind('album'));
+      store.dispatch(pending);
+      store.dispatch(fulfilled([song(1)]));
+    });
+
+    const tags = within(screen.getByRole('group', { name: 'Filter results' }));
+    expect(tags.getAllByRole('button').map((tag) => tag.textContent)).toEqual([
+      'All',
+      'Songs',
+      'Albums',
+    ]);
   });
 
   it('says so when a filter matches nothing', async () => {

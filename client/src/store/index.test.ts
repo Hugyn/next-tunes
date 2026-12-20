@@ -6,6 +6,7 @@ describe('store', () => {
     expect(store.getState().search).toEqual({
       term: '',
       kinds: [],
+      searchedKinds: [],
       results: [],
       filter: 'all',
       visibleCount: 0,

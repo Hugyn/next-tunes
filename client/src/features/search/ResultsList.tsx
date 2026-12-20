@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { FilterTags } from './FilterTags';
 import { ResultItem } from './ResultItem';
+import { ResultsSkeleton } from './ResultsSkeleton';
 import {
   type SearchState,
   searchMusic,
@@ -65,7 +66,7 @@ export function ResultsList() {
           <p className="mt-2 text-slate-600">Search for an artist, album or song to get started.</p>
         </div>
       ) : (
-        <section aria-labelledby="results-heading">
+        <section aria-labelledby="results-heading" aria-busy={status === 'loading'}>
           {status === 'succeeded' && results.length > 0 && (
             <div className="mb-4">
               <FilterTags />
@@ -76,7 +77,7 @@ export function ResultsList() {
             Results for “{term}”
           </h2>
 
-          {status === 'loading' && <p className="mt-4 text-slate-700">Searching…</p>}
+          {status === 'loading' && <ResultsSkeleton />}
 
           {status === 'failed' && (
             // role="alert" makes screen readers announce the error as soon as it appears.

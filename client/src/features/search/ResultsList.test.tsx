@@ -73,14 +73,14 @@ describe('ResultsList', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No results for “adele”.');
   });
 
-  it('shows a loading message while searching', () => {
+  it('marks the results as busy while searching', () => {
     const { store } = renderWithStore(<ResultsList />);
 
     act(() => {
       store.dispatch(pending);
     });
 
-    expect(screen.getByText('Searching…')).toBeInTheDocument();
+    expect(resultsSection()).toHaveAttribute('aria-busy', 'true');
   });
 
   it('shows the first 10 results with their title, type and artist', () => {
